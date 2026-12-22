@@ -1,22 +1,18 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { DEFAULT_DIAGNOSIS_INPUT, STYLE_PRESETS } from '../lib/presets';
 import { generateRecommendations } from '../lib/recommender';
+import {
+  LEGACY_STORAGE_KEYS,
+  STORAGE_KEY,
+  parsePersistedState,
+  serializePersistedState,
+  type HydratedState,
+} from '../utils/storage';
 import type {
   DiagnosisHistoryItem,
   DiagnosisInput,
   EquipmentCombo,
 } from '../types';
-
-const STORAGE_KEY = 'pingponglab_state_v1';
-const LEGACY_STORAGE_KEY = 'spinmatch_state_v2';
-
-interface PersistedState {
-  diagnosisInput: DiagnosisInput;
-  results: EquipmentCombo[];
-  compareList: EquipmentCombo[];
-  favorites: EquipmentCombo[];
-  history: DiagnosisHistoryItem[];
-}
 
 interface SpinMatchContextValue {
   diagnosisInput: DiagnosisInput;
@@ -41,27 +37,15 @@ interface SpinMatchContextValue {
 
 const SpinMatchContext = createContext<SpinMatchContextValue | null>(null);
 
-function loadInitialState(): PersistedState {
-  try {
-    const raw =
-      localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<PersistedState>;
-      const input = parsed.diagnosisInput ?? DEFAULT_DIAGNOSIS_INPUT;
-      const results =
-        Array.isArray(parsed.results) && parsed.results.length > 0
-          ? parsed.results
-          : generateRecommendations(input);
-      return {
-        diagnosisInput: input,
-        results,
-        compareList: Array.isArray(parsed.compareList) ? parsed.compareList.slice(0, 3) : [],
-        favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [],
-        history: Array.isArray(parsed.history) ? parsed.history : [],
-      };
+function loadInitialState(): HydratedState {
+  const keys = [STORAGE_KEY, ...LEGACY_STORAGE_KEYS];
+  for (const key of keys) {
+    try {
+      const state = parsePersistedState(localStorage.getItem(key));
+      if (state) return state;
+    } catch {
+      // Storage can be unavailable in privacy mode. Continue with defaults.
     }
-  } catch {
-    // Fallback cleanly if storage is unavailable or corrupted
   }
 
   const starterInput = STYLE_PRESETS[0].input;
@@ -83,7 +67,7 @@ function buildHistoryLabel(input: DiagnosisInput): string {
 }
 
 export function SpinMatchProvider({ children }: { children: ReactNode }) {
-  const [initial] = useState<PersistedState>(loadInitialState);
+  const [initial] = useState<HydratedState>(loadInitialState);
   const [diagnosisInput, setDiagnosisInputState] = useState<DiagnosisInput>(initial.diagnosisInput);
   const [results, setResults] = useState<EquipmentCombo[]>(initial.results);
   const [compareList, setCompareList] = useState<EquipmentCombo[]>(initial.compareList);
@@ -103,14 +87,15 @@ export function SpinMatchProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      const payload: PersistedState = {
+      const payload: HydratedState = {
         diagnosisInput,
         results,
         compareList,
         favorites,
         history,
       };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      localStorage.setItem(STORAGE_KEY, serializePersistedState(payload));
+      LEGACY_STORAGE_KEYS.forEach((key) => localStorage.removeItem(key));
     } catch {
       // Ignore storage quota errors
     }
@@ -204,7 +189,7 @@ export function SpinMatchProvider({ children }: { children: ReactNode }) {
   const restoreHistoryItem = useCallback(
     (item: DiagnosisHistoryItem) => {
       setDiagnosisInputState(item.input);
-      setResults(item.combos);
+      setResults(generateRecommendations(item.input));
       showToast('이전 진단 결과를 불러왔습니다.');
     },
     [showToast]
