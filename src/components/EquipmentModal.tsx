@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 import type { Blade, Rubber } from '../types';
 import { RadarChart } from './RadarChart';
@@ -14,13 +14,55 @@ interface EquipmentModalProps {
 }
 
 export function EquipmentModal({ data, onClose }: EquipmentModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
     if (!data) return;
+    const previouslyFocused = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key !== 'Tab' || !dialogRef.current) return;
+
+      const focusable = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((element) => !element.hasAttribute('hidden'));
+      if (focusable.length === 0) {
+        e.preventDefault();
+        dialogRef.current.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    document.addEventListener('keydown', handleKey);
+    const frame = window.requestAnimationFrame(() => closeButtonRef.current?.focus());
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener('keydown', handleKey);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus();
+    };
   }, [data, onClose]);
 
   if (!data) return null;
@@ -31,12 +73,15 @@ export function EquipmentModal({ data, onClose }: EquipmentModalProps) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/50 p-4 backdrop-blur-[2px]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="equipment-modal-title"
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="equipment-modal-title"
+        aria-describedby="equipment-modal-summary"
+        tabIndex={-1}
         className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-slate-200 bg-white p-6 sm:p-8 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -58,6 +103,7 @@ export function EquipmentModal({ data, onClose }: EquipmentModalProps) {
           </div>
 
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="상세 창 닫기"
@@ -67,7 +113,9 @@ export function EquipmentModal({ data, onClose }: EquipmentModalProps) {
           </button>
         </div>
 
-        <p className="mt-4 text-sm leading-relaxed text-slate-700">{item.summary}</p>
+        <p id="equipment-modal-summary" className="mt-4 text-sm leading-relaxed text-slate-700">
+          {item.summary}
+        </p>
 
         {/* Key specs grid */}
         <div className="mt-6 grid grid-cols-2 gap-4 border-y border-slate-100 py-4 sm:grid-cols-4">
@@ -139,6 +187,19 @@ export function EquipmentModal({ data, onClose }: EquipmentModalProps) {
             <span className="font-medium text-slate-800">전형 태그: </span>
             {item.styleTags.join(' · ')}
           </div>
+          {item.sourceUrl && (
+            <div>
+              <span className="font-medium text-slate-800">제품 정보: </span>
+              <a
+                href={item.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#2563EB] underline decoration-blue-200 underline-offset-2 hover:decoration-blue-500"
+              >
+                제조사 공식 페이지
+              </a>
+            </div>
+          )}
         </div>
 
         {/* Equipment warnings */}
