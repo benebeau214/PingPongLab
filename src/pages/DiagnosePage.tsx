@@ -73,9 +73,9 @@ const CONCERN_OPTIONS: PlayConcern[] = [
 ];
 
 const BUDGET_OPTIONS: { value: BudgetTier; range: string; desc: string }[] = [
-  { value: '입문 가성비', range: '약 15~20만원대', desc: '첫 맞춤 라켓 및 기본기 완성에 유리한 세트' },
-  { value: '중급 밸런스', range: '약 21~31만원대', desc: '성능·내구성·가격의 균형을 맞춘 주력 조합' },
-  { value: '하이엔드', range: '약 35만원 이상', desc: '상위 투어급 특수소재 블레이드와 최상위 러버' },
+  { value: '입문 가성비', range: '상대적으로 부담이 낮은 구성', desc: '첫 맞춤 라켓 및 기본기 완성에 유리한 세트' },
+  { value: '중급 밸런스', range: '가격·성능 균형 구성', desc: '성능·내구성·가격의 균형을 맞춘 주력 조합' },
+  { value: '하이엔드', range: '프리미엄 구성', desc: '상위 투어급 특수소재 블레이드와 최상위 러버' },
 ];
 
 const FEEL_OPTIONS: { value: FeelPreference; desc: string }[] = [
@@ -634,6 +634,10 @@ export function DiagnosePage() {
                   );
                 })}
               </div>
+              <p className="mt-3 text-xs leading-relaxed text-slate-500">
+                가격 등급은 제품군을 비교하기 위한 상대 기준입니다. 실제 판매가는 러버 두께,
+                손잡이 형식, 판매처와 할인 시점에 따라 달라질 수 있습니다.
+              </p>
             </div>
 
             <div className="border-t border-slate-100 pt-7">
