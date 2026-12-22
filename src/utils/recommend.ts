@@ -98,6 +98,11 @@ function buildTargetVector(style: PlayStyle, distance: PlayDistance): EquipmentS
   return base;
 }
 
+function distanceFromTarget(stats: EquipmentStats, target: EquipmentStats): number {
+  const keys: (keyof EquipmentStats)[] = ['speed', 'spin', 'control', 'stability', 'dwell'];
+  return keys.reduce((sum, key) => sum + Math.abs(stats[key] - target[key]), 0) / keys.length;
+}
+
 function levelFitFactor(level: SkillLevel, range: SkillLevel[]): number {
   const userIdx = LEVEL_INDEX[level];
   let minDiff = Infinity;
@@ -228,11 +233,99 @@ export function evaluateDifficultyWarnings(
   };
 }
 
+interface UpgradeBaseline {
+  blade: Blade;
+  fh: Rubber;
+  bh: Rubber;
+  combinedStats: EquipmentStats;
+  penalty: number;
+  isDifficultForBeginner: boolean;
+}
+
+function resolveUpgradeBaseline(input: DiagnosisInput): UpgradeBaseline | null {
+  if (!input.upgradeMode || !input.currentEquipment) return null;
+
+  const blade = BLADES.find((item) => item.id === input.currentEquipment?.bladeId);
+  const fh = RUBBERS.find((item) => item.id === input.currentEquipment?.fhRubberId);
+  const bh = RUBBERS.find((item) => item.id === input.currentEquipment?.bhRubberId);
+  if (!blade || !fh || !bh) return null;
+
+  const difficulty = evaluateDifficultyWarnings(input, blade, fh, bh);
+  return {
+    blade,
+    fh,
+    bh,
+    combinedStats: calculateCombinedStats(blade, fh, bh),
+    penalty: difficulty.penalty,
+    isDifficultForBeginner: difficulty.isDifficultForBeginner,
+  };
+}
+
+function calculateUpgradeAdjustment(
+  blade: Blade,
+  fh: Rubber,
+  bh: Rubber,
+  combinedStats: EquipmentStats,
+  candidatePenalty: number,
+  candidateIsDifficult: boolean,
+  input: DiagnosisInput,
+  baseline: UpgradeBaseline | null
+): number {
+  if (!baseline) return 0;
+
+  let adjustment = 0;
+
+  // 사용자가 선택한 고민을 현재 장비보다 얼마나 더 잘 해결하는지 가장 크게 반영한다.
+  if (input.concerns.length > 0) {
+    const concernImprovement =
+      input.concerns.reduce((sum, concern) => {
+        const candidateFit = evaluateConcernSingle(concern, combinedStats, blade, fh, bh);
+        const baselineFit = evaluateConcernSingle(
+          concern,
+          baseline.combinedStats,
+          baseline.blade,
+          baseline.fh,
+          baseline.bh
+        );
+        return sum + (candidateFit - baselineFit);
+      }, 0) / input.concerns.length;
+    adjustment += clamp(concernImprovement * 22, -7, 7);
+  }
+
+  // 현재 장비보다 사용자의 전형·거리 목표 벡터에 가까워지는 조합을 우대한다.
+  const target = buildTargetVector(input.style, input.distance);
+  const baselineDistance = distanceFromTarget(baseline.combinedStats, target);
+  const candidateDistance = distanceFromTarget(combinedStats, target);
+  adjustment += clamp((baselineDistance - candidateDistance) * 2.5, -4, 4);
+
+  // 기존 장비보다 난이도가 급격히 높아지는 업그레이드는 추가로 억제한다.
+  const penaltyDelta = candidatePenalty - baseline.penalty;
+  if (penaltyDelta > 0) {
+    adjustment -= Math.min(4, penaltyDelta * 0.25);
+  } else if (penaltyDelta < 0) {
+    adjustment += Math.min(2, Math.abs(penaltyDelta) * 0.15);
+  }
+  if (candidateIsDifficult && !baseline.isDifficultForBeginner) {
+    adjustment -= 3;
+  }
+
+  // 동일 조합은 업그레이드가 아니며, 두 부품이 같은 미세 변경도 약하게 감점한다.
+  const sameParts =
+    Number(blade.id === baseline.blade.id) +
+    Number(fh.id === baseline.fh.id) +
+    Number(bh.id === baseline.bh.id);
+  if (sameParts === 3) adjustment -= 12;
+  else if (sameParts === 2) adjustment -= 2;
+
+  return round1(clamp(adjustment, -12, 12));
+}
+
 function evaluateCombo(
   blade: Blade,
   fh: Rubber,
   bh: Rubber,
-  input: DiagnosisInput
+  input: DiagnosisInput,
+  upgradeBaseline: UpgradeBaseline | null = resolveUpgradeBaseline(input)
 ): {
   combinedStats: EquipmentStats;
   breakdown: ScoreBreakdown;
@@ -249,9 +342,7 @@ function evaluateCombo(
 
   // 2. 전형·거리 타깃 벡터 오차 기반 유사도 (25점)
   const target = buildTargetVector(input.style, input.distance);
-  const keys: (keyof EquipmentStats)[] = ['speed', 'spin', 'control', 'stability', 'dwell'];
-  const mae =
-    keys.reduce((sum, k) => sum + Math.abs(combinedStats[k] - target[k]), 0) / keys.length;
+  const mae = distanceFromTarget(combinedStats, target);
   const styleDistanceScore = clamp(25 * (1 - mae / 3.2), 0, 25);
 
   // 3. 고민 해결력 (25점, 미선택 시 18점)
@@ -323,13 +414,26 @@ function evaluateCombo(
     bh
   );
 
+  // 8. 현재 장비 대비 실질 개선도 (-12~+12)
+  const upgradeAdjustment = calculateUpgradeAdjustment(
+    blade,
+    fh,
+    bh,
+    combinedStats,
+    penalty,
+    isDifficultForBeginner,
+    input,
+    upgradeBaseline
+  );
+
   const totalScore =
     levelScore +
     styleDistanceScore +
     concernScore +
     budgetScore +
     feelScore +
-    synergyBonus -
+    synergyBonus +
+    upgradeAdjustment -
     penalty;
 
   return {
@@ -341,6 +445,7 @@ function evaluateCombo(
       budgetScore: round1(budgetScore),
       feelScore: round1(feelScore),
       synergyBonus: round1(synergyBonus),
+      upgradeAdjustment,
       penalty: round1(penalty),
       totalScore: round1(totalScore),
     },
@@ -359,8 +464,12 @@ function buildReasons(
   const reasons: string[] = [];
 
   // 1. Structure & Grip
-  const isPenhold = input.grip.includes('펜홀더');
-  if (isPenhold && blade.gripTypes.includes('CS')) {
+  if (input.grip === '일본식 펜홀더' && blade.gripTypes.includes('JP')) {
+    reasons.push(`일본식 펜홀더 전용 · ${blade.structure}`);
+  } else if (
+    (input.grip === '중국식 펜홀더' || input.grip === '펜홀더') &&
+    blade.gripTypes.includes('CS')
+  ) {
     reasons.push(`CS 펜홀더 지원 · ${blade.structure}`);
   } else {
     reasons.push(`${blade.structure} · ${input.style} 설계`);
@@ -401,7 +510,12 @@ function buildReasons(
     reasons.push('실수 줄이는 안정 궤적');
   }
 
-  // 4. Budget / Level
+  // 4. Upgrade improvement (업그레이드 모드에서 예산 문구보다 우선 노출)
+  if (breakdown.upgradeAdjustment > 0) {
+    reasons.push(`현재 장비 대비 업그레이드 +${breakdown.upgradeAdjustment}`);
+  }
+
+  // 5. Budget / Level
   if (breakdown.budgetScore >= 13) {
     reasons.push(`${input.budget} 예산 적합`);
   } else if (breakdown.levelScore >= 20) {
@@ -415,48 +529,53 @@ function buildReasons(
  * 메인 추천 함수: Top 3 (서로 다른 블레이드) 반환
  */
 export function recommendCombos(input: DiagnosisInput): EquipmentCombo[] {
-  const isPenhold = input.grip.includes('펜홀더');
-
-  // 1. 그립 필터: 펜홀더면 CS 포함 블레이드 우선, 없으면 폴백
-  let bladeCandidates = BLADES;
-  if (isPenhold) {
-    const csBlades = BLADES.filter((b) => b.gripTypes.includes('CS'));
-    if (csBlades.length > 0) {
-      bladeCandidates = csBlades;
+  // 1. 그립 필터: 일펜(JP), 중펜(CS), 셰이크(FL/ST/AN)를 엄격히 분리한다.
+  // 레거시 공유 URL의 '펜홀더' 값은 JP/CS 양쪽을 모두 후보로 둔다.
+  let bladeCandidates = BLADES.filter((blade) => {
+    if (input.grip === '일본식 펜홀더') return blade.gripTypes.includes('JP');
+    if (input.grip === '중국식 펜홀더') return blade.gripTypes.includes('CS');
+    if (input.grip === '펜홀더') {
+      return blade.gripTypes.includes('JP') || blade.gripTypes.includes('CS');
     }
-  }
-
-  // 2. 러버 후보 필터
-  // FH: recommendedSide가 'FH' 또는 'BOTH' 이고 pipType !== '롱핌플'
-  const fhCandidates = RUBBERS.filter(
-    (r) =>
-      (r.recommendedSide === 'FH' || r.recommendedSide === 'BOTH') &&
-      r.pipType !== '롱핌플'
-  );
-
-  // BH: recommendedSide가 'BH' 또는 'BOTH' 이고, 수비형이 아닌 경우 롱핌플 기본 제외
-  const allowLongPipBh =
-    input.style === '수비형' ||
-    (input.isSpecialRubber && input.specialRubberKind === '롱핌');
-
-  let bhCandidates = RUBBERS.filter((r) => {
-    if (r.recommendedSide !== 'BH' && r.recommendedSide !== 'BOTH') return false;
-    if (!allowLongPipBh && r.pipType === '롱핌플') return false;
-    return true;
+    return blade.gripTypes.some((grip) => grip === 'FL' || grip === 'ST' || grip === 'AN');
   });
 
-  // Special rubber preference handling
+  // 데이터 마이그레이션 중에도 빈 결과 대신 전체 목록으로 안전하게 폴백한다.
+  if (bladeCandidates.length === 0) bladeCandidates = BLADES;
+  const upgradeBaseline = resolveUpgradeBaseline(input);
+
+  // 2. 러버 후보 필터
+  // 이질 미선택: FH/BH 모두 평면 러버만 사용한다.
+  // 단면 이질: FH 평면 + BH 선택 이질, 양면 이질: FH/BH 모두 선택 이질을 사용한다.
+  const flatFhCandidates = RUBBERS.filter(
+    (r) =>
+      (r.recommendedSide === 'FH' || r.recommendedSide === 'BOTH') &&
+      r.pipType === '평면'
+  );
+  const flatBhCandidates = RUBBERS.filter(
+    (r) =>
+      (r.recommendedSide === 'BH' || r.recommendedSide === 'BOTH') &&
+      r.pipType === '평면'
+  );
+
+  let fhCandidates = flatFhCandidates;
+  let bhCandidates = flatBhCandidates;
+
   if (input.isSpecialRubber && input.specialRubberKind !== 'none') {
-    const targetPip =
+    const targetPip: Rubber['pipType'] =
       input.specialRubberKind === '롱핌'
         ? '롱핌플'
         : input.specialRubberKind === '숏핌'
         ? '숏핌플'
-        : null;
-    if (targetPip) {
-      const pipMatches = bhCandidates.filter((r) => r.pipType === targetPip);
-      if (pipMatches.length > 0) {
-        bhCandidates = pipMatches;
+        : input.specialRubberKind === '미들핌플'
+        ? '미들핌플'
+        : '안티';
+    const specialCandidates = RUBBERS.filter((r) => r.pipType === targetPip);
+
+    if (specialCandidates.length > 0) {
+      bhCandidates = specialCandidates;
+      if (input.specialRubberSide === '양면 이질 러버') {
+        fhCandidates = specialCandidates;
       }
     }
   }
@@ -475,7 +594,15 @@ export function recommendCombos(input: DiagnosisInput): EquipmentCombo[] {
   for (const blade of bladeCandidates) {
     for (const fh of fhCandidates) {
       for (const bh of bhCandidates) {
-        const res = evaluateCombo(blade, fh, bh, input);
+        if (
+          upgradeBaseline &&
+          blade.id === upgradeBaseline.blade.id &&
+          fh.id === upgradeBaseline.fh.id &&
+          bh.id === upgradeBaseline.bh.id
+        ) {
+          continue;
+        }
+        const res = evaluateCombo(blade, fh, bh, input, upgradeBaseline);
         scored.push({
           blade,
           fh,

@@ -338,5 +338,41 @@
     "stats": { "speed": 3, "spin": 9, "control": 8, "stability": 8, "dwell": 8 },
     "warnings": ["롱핌플은 일반 공격 드라이브보다 변화·수비·커트 전용"],
     "summary": "까다로운 구질 변화와 날카로운 역회전 커트로 상대를 흔드는 대표 컷맨용 롱핌플 러버"
+  },
+  {
+    "id": "rubber-nittaku-do-knuckle",
+    "name": "Nittaku Do Knuckle",
+    "brand": "Nittaku",
+    "type": "핌플",
+    "pipType": "미들핌플",
+    "hardness": "미디엄",
+    "recommendedSide": "BOTH",
+    "weightClass": "경량",
+    "levelRange": ["초급", "중급", "상급"],
+    "styleTags": ["이질공격", "너클", "스매시", "블록", "커트"],
+    "priceBand": "중급 밸런스",
+    "synergyTags": ["이질공격", "너클", "전진변화"],
+    "stats": { "speed": 7, "spin": 5, "control": 8, "stability": 8, "dwell": 6 },
+    "warnings": ["평면 러버와 타법이 달라 드라이브보다 너클·밀어치기·스매시 중심의 적응이 필요함"],
+    "summary": "롱핌플에 가까운 큰 돌기와 표러버의 공격성을 절충해 너클 변화와 직선적인 공격을 함께 구사하는 변화계 미들핌플",
+    "sourceUrl": "https://www.nittaku.com/products/rubbers/post-33"
+  },
+  {
+    "id": "rubber-butterfly-super-anti",
+    "name": "Butterfly Super Anti",
+    "brand": "Butterfly",
+    "type": "안티",
+    "pipType": "안티",
+    "hardness": "소프트",
+    "recommendedSide": "BOTH",
+    "weightClass": "경량",
+    "levelRange": ["초급", "중급", "상급"],
+    "styleTags": ["수비형", "회전무력화", "너클", "블록", "반전"],
+    "priceBand": "입문 가성비",
+    "synergyTags": ["회전무력화", "너클", "반전플레이"],
+    "stats": { "speed": 3, "spin": 2, "control": 9, "stability": 9, "dwell": 7 },
+    "warnings": ["자체 회전과 공격 속도가 낮아 반전·블록·너클 변화 중심의 전용 운용이 필요함"],
+    "summary": "낮은 마찰로 상대 회전의 영향을 줄이고 너클성 반구를 만들어 평면 러버와의 반전 플레이에 적합한 정통 안티러버",
+    "sourceUrl": "https://www.butterfly.co.jp/products/detail/05030.html"
   }
 ]

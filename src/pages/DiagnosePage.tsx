@@ -215,7 +215,7 @@ export function DiagnosePage() {
               <span>현재 사용 중인 장비 기반 업그레이드 모드</span>
             </div>
             <p className="mt-1 text-xs text-slate-500">
-              기존 블레이드와 러버를 선택하면 추천 결과 카드에서 스펙 변화량(+/-)과 기준선 레이더 차트를 비교할 수 있습니다.
+              기존 장비 대비 고민 해결력·목표 전형·난이도 변화를 추천 순위에 반영하고, 결과 카드에서 세부 변화량을 비교합니다.
             </p>
           </div>
           <button

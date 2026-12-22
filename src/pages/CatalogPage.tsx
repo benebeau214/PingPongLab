@@ -14,13 +14,14 @@ const PRICE_ORDER = {
 } as const;
 
 const BLADE_STRUCTURES: BladeStructure[] = [
+  '단판 히노키',
   '5겹 순수 합판',
   '7겹 순수 합판',
   '이너 카본',
   '아우터 카본',
 ];
 
-const RUBBER_TYPES: RubberType[] = ['하이텐션', '점착', '미점착', '핌플'];
+const RUBBER_TYPES: RubberType[] = ['하이텐션', '점착', '미점착', '핌플', '안티'];
 
 export function CatalogPage() {
   const [tab, setTab] = useState<TabKind>('blade');

@@ -149,7 +149,7 @@ export function ResultPage() {
             <div className="mt-2 inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-medium text-[#2563EB]">
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
               <span>
-                업그레이드 비교 기준: {currentGearInfo.blade.name} · FH {currentGearInfo.fh.name} · BH {currentGearInfo.bh.name}
+                업그레이드 순위 기준: {currentGearInfo.blade.name} · FH {currentGearInfo.fh.name} · BH {currentGearInfo.bh.name}
               </span>
             </div>
           )}
@@ -472,6 +472,14 @@ function ComboResultCard({
         <span>타구감 {b.feelScore}/10</span>
         <span aria-hidden="true">·</span>
         <span className="text-[#1E3A5F]">시너지 +{b.synergyBonus}</span>
+        {typeof b.upgradeAdjustment === 'number' && b.upgradeAdjustment !== 0 && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span className={b.upgradeAdjustment > 0 ? 'text-[#2563EB]' : 'text-[#D94E2A]'}>
+              업그레이드 보정 {b.upgradeAdjustment > 0 ? '+' : ''}{b.upgradeAdjustment}
+            </span>
+          </>
+        )}
         {b.penalty > 0 && (
           <>
             <span aria-hidden="true">·</span>

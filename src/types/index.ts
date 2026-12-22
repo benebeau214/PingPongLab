@@ -7,12 +7,13 @@ export interface EquipmentStats {
 }
 
 export type BladeStructure =
+  | '단판 히노키'
   | '5겹 순수 합판'
   | '7겹 순수 합판'
   | '이너 카본'
   | '아우터 카본';
 
-export type BladeGripCode = 'FL' | 'ST' | 'AN' | 'CS';
+export type BladeGripCode = 'FL' | 'ST' | 'AN' | 'CS' | 'JP';
 
 export type WeightClass = '경량' | '표준' | '중량';
 
@@ -20,9 +21,9 @@ export type FeelPreference = '부드러움' | '균형' | '단단함';
 
 export type RubberHardness = '소프트' | '미디엄' | '하드';
 
-export type RubberType = '하이텐션' | '점착' | '미점착' | '핌플';
+export type RubberType = '하이텐션' | '점착' | '미점착' | '핌플' | '안티';
 
-export type PipType = '평면' | '숏핌플' | '롱핌플';
+export type PipType = '평면' | '숏핌플' | '미들핌플' | '롱핌플' | '안티';
 
 export type RecommendedSide = 'FH' | 'BH' | 'BOTH';
 
@@ -57,6 +58,7 @@ export interface Blade {
   stats: EquipmentStats;
   warnings: string[];
   summary: string;
+  sourceUrl?: string;
 }
 
 export interface Rubber {
@@ -75,6 +77,7 @@ export interface Rubber {
   stats: EquipmentStats;
   warnings: string[];
   summary: string;
+  sourceUrl?: string;
 }
 
 export type PlayConcern =
@@ -115,6 +118,7 @@ export interface ScoreBreakdown {
   budgetScore: number;
   feelScore: number;
   synergyBonus: number;
+  upgradeAdjustment: number;
   penalty: number;
   totalScore: number;
 }
@@ -125,7 +129,7 @@ export interface EquipmentCombo {
   blade: Blade;
   fhRubber: Rubber;
   bhRubber: Rubber;
-  matchScore: number; // 45-99 clamped
+  matchScore: number; // UI에 '적합도 점수'로 표시되는 45-99 범위의 상대 점수
   reasons: string[]; // max 4
   warnings: string[];
   combinedStats: EquipmentStats;
