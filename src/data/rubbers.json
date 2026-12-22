@@ -85,6 +85,24 @@
     "summary": "단단한 탑시트와 높은 그립력으로 강한 드라이브 회전과 안정된 궤적을 동시에 뽑아내는 베스트셀러"
   },
   {
+    "id": "rubber-nittaku-fastarc-c1",
+    "name": "Nittaku Fastarc C-1",
+    "brand": "Nittaku",
+    "type": "하이텐션",
+    "pipType": "평면",
+    "hardness": "미디엄",
+    "recommendedSide": "BOTH",
+    "weightClass": "표준",
+    "levelRange": ["초급", "중급", "상급"],
+    "styleTags": ["올라운드", "드라이브", "블록", "랠리", "백핸드"],
+    "priceBand": "중급 밸런스",
+    "synergyTags": ["백핸드안정", "양핸드", "합판궁합"],
+    "stats": { "speed": 8, "spin": 9, "control": 9, "stability": 9, "dwell": 8 },
+    "warnings": [],
+    "summary": "베스트셀러 G-1 계열의 그립력에 조금 부드러운 스펀지를 조합해 양핸드 랠리와 백핸드 안정성을 높인 대중적인 밸런스 러버",
+    "sourceUrl": "https://www.nittaku.com/products/rubbers/post-4"
+  },
+  {
     "id": "rubber-andro-rasanter-r45",
     "name": "andro Rasanter R45",
     "brand": "andro",
@@ -100,6 +118,24 @@
     "stats": { "speed": 8, "spin": 8, "control": 8, "stability": 8, "dwell": 9 },
     "warnings": [],
     "summary": "적당히 부드러운 스펀지 감각과 빠른 반발 밸런스로 백핸드 치키타·연결 드라이브가 편안한 러버"
+  },
+  {
+    "id": "rubber-tibhar-evolution-mxp",
+    "name": "Tibhar Evolution MX-P",
+    "brand": "Tibhar",
+    "type": "하이텐션",
+    "pipType": "평면",
+    "hardness": "하드",
+    "recommendedSide": "BOTH",
+    "weightClass": "표준",
+    "levelRange": ["중급", "상급"],
+    "styleTags": ["공격형", "드라이브", "카운터", "전진", "전중진"],
+    "priceBand": "중급 밸런스",
+    "synergyTags": ["아우터카본", "파워공격", "양핸드"],
+    "stats": { "speed": 9, "spin": 9, "control": 7, "stability": 8, "dwell": 8 },
+    "warnings": ["탄성과 반발력이 높은 공격형 러버로 입문·초급자는 짧은 볼과 블록 제어가 어려울 수 있음"],
+    "summary": "오랫동안 공격형 텐션 러버의 기준으로 사용된 모델로, 전진과 전중진에서 강한 드라이브·카운터에 필요한 속도와 회전을 제공",
+    "sourceUrl": "https://tibhar.info/en/shop/evolution-mx-p/"
   },
   {
     "id": "rubber-butterfly-tenergy-05",
@@ -119,9 +155,9 @@
     "summary": "높은 아크(포물선)와 강렬한 스핀 생성력으로 오랜 기간 기준점이 되어 온 하이엔드 공격형 러버"
   },
   {
-    "id": "rubber-butterfly-tenergy-05-fx",
-    "name": "Butterfly Tenergy 05 FX",
-    "brand": "Butterfly",
+    "id": "rubber-yasaka-rakza-7-soft",
+    "name": "Yasaka Rakza 7 Soft",
+    "brand": "Yasaka",
     "type": "하이텐션",
     "pipType": "평면",
     "hardness": "소프트",
@@ -129,11 +165,12 @@
     "weightClass": "경량",
     "levelRange": ["초급", "중급", "상급"],
     "styleTags": ["백핸드", "드라이브", "올라운드", "안정감"],
-    "priceBand": "하이엔드",
-    "synergyTags": ["백핸드안정", "아우터보완", "이너카본"],
-    "stats": { "speed": 8, "spin": 9, "control": 8, "stability": 8, "dwell": 9 },
+    "priceBand": "중급 밸런스",
+    "synergyTags": ["백핸드안정", "합판궁합", "회전강화"],
+    "stats": { "speed": 7, "spin": 9, "control": 9, "stability": 9, "dwell": 9 },
     "warnings": [],
-    "summary": "테너지 05의 회전 성향은 살리면서 스펀지를 부드럽게 낮춰 백핸드 안정감과 경량화를 높인 모델"
+    "summary": "Rakza 7의 그립력에 부드러운 스펀지를 결합해 높은 호선과 긴 볼 접촉감을 만들며 백핸드 드라이브·블록에 널리 쓰이는 모델",
+    "sourceUrl": "https://yasakatabletennis.com/products/rakza-7-soft"
   },
   {
     "id": "rubber-butterfly-dignics-05",
@@ -187,9 +224,9 @@
     "summary": "허리케인 3의 점착 탑시트에 부드러운 #50 스펀지를 조합해 부담을 줄인 올라운드/백핸드형 점착"
   },
   {
-    "id": "rubber-nittaku-h3-turbo-orange",
-    "name": "Nittaku Hurricane Pro 3 Turbo Orange",
-    "brand": "Nittaku",
+    "id": "rubber-dhs-skyline-3-neo",
+    "name": "DHS Skyline 3 Neo",
+    "brand": "DHS",
     "type": "점착",
     "pipType": "평면",
     "hardness": "하드",
@@ -199,26 +236,28 @@
     "styleTags": ["공격형", "파워", "회전", "전중진"],
     "priceBand": "중급 밸런스",
     "synergyTags": ["이너카본", "점착궁합", "회전강화"],
-    "stats": { "speed": 8, "spin": 10, "control": 7, "stability": 7, "dwell": 8 },
-    "warnings": ["무게와 경도가 모두 높은 편이라 스윙 속도가 받쳐주는 유저에게 권장"],
-    "summary": "점착 러버 특유의 회전력에 일본산 고탄성 스펀지를 결합해 반발력 부족을 보완한 포핸드 공격형"
+    "stats": { "speed": 7, "spin": 10, "control": 8, "stability": 8, "dwell": 9 },
+    "warnings": ["단단한 점착 러버 특성상 충분한 스윙 가속이 없으면 비거리와 속도가 부족할 수 있음"],
+    "summary": "Hurricane 계열과 함께 널리 쓰이는 중국식 점착 러버로, 연속 드라이브에서 안정적인 호선과 빠른 복원력을 내도록 설계된 모델",
+    "sourceUrl": "https://dhstabletennis.ca/products/dhs-neo-skyline-3-rubber"
   },
   {
-    "id": "rubber-dhs-hurricane-3-national",
-    "name": "DHS Hurricane 3 National (Blue Sponge)",
-    "brand": "DHS",
-    "type": "점착",
+    "id": "rubber-butterfly-glayzer-09c",
+    "name": "Butterfly Glayzer 09C",
+    "brand": "Butterfly",
+    "type": "미점착",
     "pipType": "평면",
     "hardness": "하드",
-    "recommendedSide": "FH",
-    "weightClass": "중량",
-    "levelRange": ["상급"],
-    "styleTags": ["공격형", "파워", "회전", "전중진"],
-    "priceBand": "하이엔드",
-    "synergyTags": ["이너카본", "점착궁합", "회전강화"],
-    "stats": { "speed": 9, "spin": 10, "control": 7, "stability": 7, "dwell": 9 },
-    "warnings": ["초상급자용 고경도·중량 점착 러버로 약한 스윙에서는 제 성능이 나오지 않음"],
-    "summary": "두터운 임팩트가 실릴 때 폭발적인 회전량과 낮은 구질을 만드는 최상급 블루스펀지 점착 러버"
+    "recommendedSide": "BOTH",
+    "weightClass": "표준",
+    "levelRange": ["초급", "중급", "상급"],
+    "styleTags": ["올라운드", "드라이브", "회전", "안정감", "전중진"],
+    "priceBand": "중급 밸런스",
+    "synergyTags": ["이너카본", "미점착", "회전강화", "양핸드"],
+    "stats": { "speed": 7, "spin": 9, "control": 9, "stability": 9, "dwell": 9 },
+    "warnings": ["일반 텐션 러버보다 단단하고 직선적인 타법에는 다소 둔하게 느껴질 수 있음"],
+    "summary": "Dignics 09C 계열의 점착성 표면을 보다 다루기 쉬운 반발과 가격대로 낮춰 회전·컨트롤을 고르게 얻기 좋은 하이브리드 러버",
+    "sourceUrl": "https://shop.butterflyonline.com/glayzer-09C"
   },
   {
     "id": "rubber-andro-rasanter-c48",
@@ -304,6 +343,24 @@
     "stats": { "speed": 9, "spin": 5, "control": 8, "stability": 8, "dwell": 5 },
     "warnings": ["평면 러버보다 드라이브 회전량이 적어 빠른 박자·스매시 위주 타법 권장"],
     "summary": "상대 회전에 덜 흔들리면서 경쾌한 스매시와 직선적 블록을 구사하는 대표 텐션 숏핌플 러버"
+  },
+  {
+    "id": "rubber-victas-vo-102",
+    "name": "Victas VO>102",
+    "brand": "Victas",
+    "type": "핌플",
+    "pipType": "숏핌플",
+    "hardness": "미디엄",
+    "recommendedSide": "BOTH",
+    "weightClass": "경량",
+    "levelRange": ["초급", "중급", "상급"],
+    "styleTags": ["이질공격", "스매시", "블록", "전진", "회전변화"],
+    "priceBand": "중급 밸런스",
+    "synergyTags": ["숏핌공격", "전진속공", "회전변화"],
+    "stats": { "speed": 9, "spin": 7, "control": 8, "stability": 8, "dwell": 6 },
+    "warnings": ["평면 러버보다 호선이 낮고 공이 빨리 이탈하므로 전진 타점과 라켓 각도 적응이 필요함"],
+    "summary": "공격적인 스피드와 숏핌플 중 높은 회전 성능을 함께 갖춰 전진 스매시·블록·변화 드라이브에 널리 선택되는 대표 모델",
+    "sourceUrl": "https://www.victas.com/en_gb/products/detail.html?id=32"
   },
   {
     "id": "rubber-butterfly-feint-long-3",

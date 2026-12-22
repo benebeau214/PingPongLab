@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { DEFAULT_DIAGNOSIS_INPUT } from '../lib/presets';
 import type { DiagnosisInput, SpecialRubberKind } from '../types';
-import { recommendCombos } from './recommend';
+import { BLADES, RUBBERS, recommendCombos } from './recommend';
 
 function input(overrides: Partial<DiagnosisInput> = {}): DiagnosisInput {
   return {
@@ -13,6 +13,30 @@ function input(overrides: Partial<DiagnosisInput> = {}): DiagnosisInput {
 }
 
 describe('추천 알고리즘 회귀 테스트', () => {
+  it('블레이드 구조와 러버 종류별 대표 제품을 고르게 유지한다', () => {
+    const bladeStructures = new Map<string, number>();
+    const rubberPipTypes = new Map<string, number>();
+    const rubberHardness = new Map<string, number>();
+
+    for (const blade of BLADES) {
+      bladeStructures.set(blade.structure, (bladeStructures.get(blade.structure) ?? 0) + 1);
+    }
+    for (const rubber of RUBBERS) {
+      rubberPipTypes.set(rubber.pipType, (rubberPipTypes.get(rubber.pipType) ?? 0) + 1);
+      rubberHardness.set(rubber.hardness, (rubberHardness.get(rubber.hardness) ?? 0) + 1);
+    }
+
+    for (const structure of ['5겹 순수 합판', '7겹 순수 합판', '이너 카본', '아우터 카본', '단판 히노키']) {
+      assert.ok((bladeStructures.get(structure) ?? 0) >= 4, `${structure} 후보가 부족합니다.`);
+    }
+    for (const pipType of ['평면', '숏핌플', '미들핌플', '롱핌플', '안티']) {
+      assert.ok((rubberPipTypes.get(pipType) ?? 0) >= 1, `${pipType} 후보가 없습니다.`);
+    }
+    for (const hardness of ['소프트', '미디엄', '하드']) {
+      assert.ok((rubberHardness.get(hardness) ?? 0) >= 3, `${hardness} 경도 후보가 부족합니다.`);
+    }
+  });
+
   it('입문자 추천 1순위에 아우터 카본을 배치하지 않는다', () => {
     const [top] = recommendCombos(input({ level: '입문', budget: '하이엔드' }));
     assert.ok(top);
