@@ -1,0 +1,6 @@
+{
+  "name": "SpinMatch",
+  "description": "탁구 전형·그립·고민 기반 블레이드 및 포핸드/백핸드 러버 맞춤형 조합 추천 서비스",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
