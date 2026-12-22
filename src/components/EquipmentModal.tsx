@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { AlertTriangle, ExternalLink, X } from 'lucide-react';
+import { AlertTriangle, X } from 'lucide-react';
 import type { Blade, Rubber } from '../types';
 import { RadarChart } from './RadarChart';
 import { StatBars } from './StatBars';
@@ -120,10 +120,11 @@ export function EquipmentModal({ data, onClose }: EquipmentModalProps) {
         {/* Key specs grid */}
         <div className="mt-6 grid grid-cols-2 gap-4 border-y border-slate-100 py-4 sm:grid-cols-4">
           <div>
-            <div className="text-xs text-slate-500">가격대</div>
+            <div className="text-xs text-slate-500">참고 가격</div>
             <div className="mt-0.5 text-sm font-semibold text-[#0F172A]">
-              {item.priceBand}
+              {item.priceTag}
             </div>
+            <div className="mt-0.5 text-xs text-slate-500">{item.priceBand}</div>
           </div>
           <div>
             <div className="text-xs text-slate-500">무게 등급</div>
@@ -187,20 +188,9 @@ export function EquipmentModal({ data, onClose }: EquipmentModalProps) {
             <span className="font-medium text-slate-800">전형 태그: </span>
             {item.styleTags.join(' · ')}
           </div>
-          {item.sourceUrl && (
-            <div className="pt-0.5">
-              <span className="font-medium text-slate-800">제품 정보: </span>
-              <a
-                href={item.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[#2563EB] underline decoration-blue-200 underline-offset-2 hover:decoration-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F]"
-              >
-                제조사 공식 페이지
-                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              </a>
-            </div>
-          )}
+          <div className="pt-0.5 text-xs text-slate-500">
+            ※ 네이버 쇼핑에서 일반적으로 구매 가능한 가격을 참고한 추정치이며 옵션·배송비에 따라 달라질 수 있습니다.
+          </div>
         </div>
 
         {/* Equipment warnings */}

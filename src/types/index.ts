@@ -55,10 +55,10 @@ export interface Blade {
   levelRange: SkillLevel[];
   styleTags: string[];
   priceBand: PriceBand;
+  priceTag: string;
   stats: EquipmentStats;
   warnings: string[];
   summary: string;
-  sourceUrl?: string;
 }
 
 export interface Rubber {
@@ -73,11 +73,11 @@ export interface Rubber {
   levelRange: SkillLevel[];
   styleTags: string[];
   priceBand: PriceBand;
+  priceTag: string;
   synergyTags: string[];
   stats: EquipmentStats;
   warnings: string[];
   summary: string;
-  sourceUrl?: string;
 }
 
 export type PlayConcern =

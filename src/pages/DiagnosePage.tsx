@@ -4,6 +4,7 @@ import { AlertCircle, ArrowLeft, ArrowRight, ArrowUpRight, Check, RotateCcw } fr
 import { usePingPongLab } from '../context/PingPongLabContext';
 import { DEFAULT_DIAGNOSIS_INPUT, DEMO_FILL_PRESETS } from '../lib/presets';
 import { BLADES, RUBBERS, calculateCombinedStats } from '../utils/recommend';
+import { getBudgetPriceRange } from '../utils/pricing';
 import type {
   BudgetTier,
   CurrentEquipmentSelection,
@@ -72,10 +73,10 @@ const CONCERN_OPTIONS: PlayConcern[] = [
   '타구감이 너무 딱딱함',
 ];
 
-const BUDGET_OPTIONS: { value: BudgetTier; range: string; desc: string }[] = [
-  { value: '입문 가성비', range: '상대적으로 부담이 낮은 구성', desc: '첫 맞춤 라켓 및 기본기 완성에 유리한 세트' },
-  { value: '중급 밸런스', range: '가격·성능 균형 구성', desc: '성능·내구성·가격의 균형을 맞춘 주력 조합' },
-  { value: '하이엔드', range: '프리미엄 구성', desc: '상위 투어급 특수소재 블레이드와 최상위 러버' },
+const BUDGET_OPTIONS: { value: BudgetTier; range: { minimum: number; maximum: number }; desc: string }[] = [
+  { value: '입문 가성비', range: getBudgetPriceRange('입문 가성비'), desc: '첫 맞춤 라켓 및 기본기 완성에 유리한 세트' },
+  { value: '중급 밸런스', range: getBudgetPriceRange('중급 밸런스'), desc: '성능·내구성·가격의 균형을 맞춘 주력 조합' },
+  { value: '하이엔드', range: getBudgetPriceRange('하이엔드'), desc: '상위 투어급 특수소재 블레이드와 최상위 러버' },
 ];
 
 const FEEL_OPTIONS: { value: FeelPreference; desc: string }[] = [
@@ -674,8 +675,8 @@ export function DiagnosePage() {
                       }`}
                     >
                       <div className="text-sm font-semibold text-[#0F172A]">{opt.value}</div>
-                      <div className="mt-1 text-xs font-medium text-[#D94E2A]">
-                        {opt.range}
+                      <div className="mt-1 text-xs font-semibold text-[#D94E2A]">
+                        세트 약 {opt.range.minimum}~{opt.range.maximum}만원
                       </div>
                       <div className="mt-2 text-xs leading-relaxed text-slate-600">{opt.desc}</div>
                     </button>
@@ -683,7 +684,7 @@ export function DiagnosePage() {
                 })}
               </div>
               <p className="mt-3 text-xs leading-relaxed text-slate-500">
-                가격 등급은 제품군을 비교하기 위한 상대 기준입니다. 실제 판매가는 러버 두께,
+                가격 범위는 해당 등급 블레이드 1개와 러버 2장 기준입니다. 실제 판매가는 러버 두께,
                 손잡이 형식, 판매처와 할인 시점에 따라 달라질 수 있습니다.
               </p>
             </div>

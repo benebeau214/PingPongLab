@@ -325,8 +325,11 @@ export function CatalogPage() {
                   </div>
                   <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
                     <span className="text-slate-500">그립 {blade.gripTypes.join(' / ')}</span>
-                    <span className="inline-flex items-center gap-1 font-medium text-[#0F172A]">
-                      {blade.priceBand}
+                    <span className="shrink-0 text-right">
+                      <span className="block font-medium text-[#0F172A]">{blade.priceBand}</span>
+                      <span className="block font-semibold text-[#1E3A5F]">{blade.priceTag}</span>
+                    </span>
+                    <span className="inline-flex items-center">
                       <ChevronRight className="h-3.5 w-3.5 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#1E3A5F]" aria-hidden="true" />
                     </span>
                   </div>
@@ -366,8 +369,11 @@ export function CatalogPage() {
                     <span className="text-slate-500">
                       {rubber.recommendedSide === 'BOTH' ? '양면 (FH/BH)' : `${rubber.recommendedSide} 권장`}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-medium text-[#0F172A]">
-                      {rubber.priceBand}
+                    <span className="shrink-0 text-right">
+                      <span className="block font-medium text-[#0F172A]">{rubber.priceBand}</span>
+                      <span className="block font-semibold text-[#D94E2A]">{rubber.priceTag}</span>
+                    </span>
+                    <span className="inline-flex items-center">
                       <ChevronRight className="h-3.5 w-3.5 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#D94E2A]" aria-hidden="true" />
                     </span>
                   </div>

@@ -26,6 +26,7 @@ import {
   formatWeightSummary,
   RUBBERS,
 } from '../utils/recommend';
+import { getComboPriceEstimate } from '../utils/pricing';
 import type { EquipmentCombo, EquipmentStats } from '../types';
 
 const SERIES_COLORS = ['#1E3A5F', '#D94E2A', '#2563EB'];
@@ -249,6 +250,9 @@ export function ResultPage() {
       <p className="mt-10 text-xs text-slate-500">
         ※ 합성 스탯(스피드·스핀·컨트롤·안정성·홀드감)은 블레이드 50% + 포핸드 러버 30% + 백핸드 러버 20% 비중으로 산출한 PingPongLab 서비스 자체 비교 지표(1~10 정규화)입니다.
       </p>
+      <p className="mt-2 text-xs text-slate-500">
+        ※ 조합 가격은 각 제품의 가격 태그를 합산한 대략적인 금액이며, 실제 판매가는 판매처와 할인 시점에 따라 달라질 수 있습니다.
+      </p>
 
       <EquipmentModal data={selectedItem} onClose={() => setSelectedItem(null)} />
     </div>
@@ -286,6 +290,7 @@ function ComboResultCard({
     combo.bhRubber.weightClass
   );
   const b = combo.scoreBreakdown;
+  const estimatedPrice = getComboPriceEstimate(combo);
 
   const chartSeries = baselineStats
     ? [
@@ -341,6 +346,9 @@ function ComboResultCard({
             </h2>
             <span className="text-sm font-semibold text-[#D94E2A] tabular-nums">
               적합도 점수 {combo.matchScore}점
+            </span>
+            <span className="text-sm font-bold text-[#1E3A5F] tabular-nums">
+              총합 약 {estimatedPrice}만원
             </span>
           </div>
 

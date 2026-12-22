@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { DEFAULT_DIAGNOSIS_INPUT } from '../lib/presets';
-import type { DiagnosisInput, SpecialRubberKind } from '../types';
+import type { DiagnosisInput, PriceBand, SpecialRubberKind } from '../types';
 import { BLADES, RUBBERS, recommendCombos } from './recommend';
+import { getBudgetPriceRange, getComboPriceEstimate } from './pricing';
 
 function input(overrides: Partial<DiagnosisInput> = {}): DiagnosisInput {
   return {
@@ -35,6 +36,36 @@ describe('추천 알고리즘 회귀 테스트', () => {
     for (const hardness of ['소프트', '미디엄', '하드']) {
       assert.ok((rubberHardness.get(hardness) ?? 0) >= 3, `${hardness} 경도 후보가 부족합니다.`);
     }
+  });
+
+  it('실구매 가격 구간은 블레이드와 러버별 가격 범위를 적용한다', () => {
+    const bandForPrice = (price: number, entryMax: number, middleMax: number): PriceBand => {
+      if (price <= entryMax) return '입문 가성비';
+      if (price <= middleMax) return '중급 밸런스';
+      return '하이엔드';
+    };
+    const priceInTenThousands = (priceTag: string) => {
+      const match = priceTag.match(/\d+/);
+      assert.ok(match, `가격 태그 형식이 올바르지 않습니다: ${priceTag}`);
+      return Number(match[0]);
+    };
+
+    for (const blade of BLADES) {
+      assert.equal(blade.priceBand, bandForPrice(priceInTenThousands(blade.priceTag), 6, 15), blade.name);
+    }
+    for (const rubber of RUBBERS) {
+      assert.equal(rubber.priceBand, bandForPrice(priceInTenThousands(rubber.priceTag), 3, 6), rubber.name);
+    }
+  });
+
+  it('예산 구간 범위와 추천 조합 총액을 가격 태그에서 계산한다', () => {
+    assert.deepEqual(getBudgetPriceRange('입문 가성비'), { minimum: 9, maximum: 12 });
+    assert.deepEqual(getBudgetPriceRange('중급 밸런스'), { minimum: 15, maximum: 26 });
+    assert.deepEqual(getBudgetPriceRange('하이엔드'), { minimum: 30, maximum: 63 });
+
+    const [combo] = recommendCombos(input());
+    assert.ok(combo);
+    assert.equal(getComboPriceEstimate(combo), 12);
   });
 
   it('입문자 추천 1순위에 아우터 카본을 배치하지 않는다', () => {
@@ -81,9 +112,19 @@ describe('추천 알고리즘 회귀 테스트', () => {
   }
 
   it('예산 등급이 달라지면 추천 결과도 달라진다', () => {
-    const affordable = recommendCombos(input({ budget: '입문 가성비' })).map((combo) => combo.id);
-    const premium = recommendCombos(input({ budget: '하이엔드' })).map((combo) => combo.id);
-    assert.notDeepEqual(affordable, premium);
+    const baseInput = input({
+      level: '중급',
+      style: '올라운드',
+      distance: '전중진',
+      concerns: ['드라이브 회전 부족', '서브·리시브 안정성 부족'],
+      feel: '균형',
+    });
+    const affordable = recommendCombos({ ...baseInput, budget: '입문 가성비' }).map((combo) => combo.id);
+    const balanced = recommendCombos({ ...baseInput, budget: '중급 밸런스' }).map((combo) => combo.id);
+    const premium = recommendCombos({ ...baseInput, budget: '하이엔드' }).map((combo) => combo.id);
+
+    assert.notDeepEqual(affordable, balanced);
+    assert.notDeepEqual(balanced, premium);
   });
 
   it('업그레이드 모드는 동일 조합을 제외하고 현재 장비 대비 보정을 적용한다', () => {
