@@ -3,7 +3,7 @@
 @theme {
   --font-display: "Plus Jakarta Sans", "Noto Sans KR", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Noto Sans KR", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-mono: "JetBrains Mono", "Noto Sans KR", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {

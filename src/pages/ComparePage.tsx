@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertTriangle, ArrowRight, Bookmark, Check, Scale, Trash2 } from 'lucide-react';
+import { EquipmentModal, type CatalogItem } from '../components/EquipmentModal';
 import { RadarChart } from '../components/RadarChart';
-import { useSpinMatch } from '../context/SpinMatchContext';
+import { usePingPongLab } from '../context/PingPongLabContext';
 import { formatWeightSummary } from '../utils/recommend';
 import type { EquipmentStats } from '../types';
 
@@ -43,21 +44,22 @@ export function ComparePage() {
     removeCompare,
     clearCompare,
     toggleCompare,
+    replaceCompareList,
     toggleFavorite,
     isCompared,
+    isFavorited,
     restoreHistoryItem,
     deleteHistoryItem,
     clearHistory,
-  } = useSpinMatch();
+  } = usePingPongLab();
 
   const [tab, setTab] = useState<CompareTab>('compare');
+  const [selectedItem, setSelectedItem] = useState<CatalogItem | null>(null);
+  const [confirmClearCompare, setConfirmClearCompare] = useState(false);
+  const [confirmClearHistory, setConfirmClearHistory] = useState(false);
 
   const handleLoadCurrentTop = () => {
-    results.slice(0, 3).forEach((combo) => {
-      if (!isCompared(combo.id)) {
-        toggleCompare(combo);
-      }
-    });
+    replaceCompareList(results.slice(0, 3), '현재 추천 Top 3를 비교함에 담았습니다.');
   };
 
   return (
@@ -76,11 +78,13 @@ export function ComparePage() {
         </div>
 
         {/* Segmented tabs */}
-        <div className="inline-flex w-full overflow-x-auto rounded-md bg-slate-100 p-1 sm:w-auto self-start">
+        <div role="tablist" aria-label="비교 및 저장 메뉴" className="inline-flex w-full overflow-x-auto rounded-md bg-slate-100 p-1 sm:w-auto self-start">
           <button
             type="button"
+            role="tab"
+            aria-selected={tab === 'compare'}
             onClick={() => setTab('compare')}
-            className={`flex-1 sm:flex-initial rounded-sm px-3.5 py-2 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors min-h-[40px] cursor-pointer ${
+            className={`flex-1 sm:flex-initial rounded-sm px-3.5 py-2 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors min-h-[40px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1E3A5F] cursor-pointer ${
               tab === 'compare'
                 ? 'bg-white text-[#0F172A] shadow-xs'
                 : 'text-slate-600 hover:text-[#0F172A]'
@@ -90,8 +94,10 @@ export function ComparePage() {
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={tab === 'favorites'}
             onClick={() => setTab('favorites')}
-            className={`flex-1 sm:flex-initial rounded-sm px-3.5 py-2 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors min-h-[40px] cursor-pointer ${
+            className={`flex-1 sm:flex-initial rounded-sm px-3.5 py-2 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors min-h-[40px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1E3A5F] cursor-pointer ${
               tab === 'favorites'
                 ? 'bg-white text-[#0F172A] shadow-xs'
                 : 'text-slate-600 hover:text-[#0F172A]'
@@ -101,8 +107,10 @@ export function ComparePage() {
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={tab === 'history'}
             onClick={() => setTab('history')}
-            className={`flex-1 sm:flex-initial rounded-sm px-3.5 py-2 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors min-h-[40px] cursor-pointer ${
+            className={`flex-1 sm:flex-initial rounded-sm px-3.5 py-2 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors min-h-[40px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1E3A5F] cursor-pointer ${
               tab === 'history'
                 ? 'bg-white text-[#0F172A] shadow-xs'
                 : 'text-slate-600 hover:text-[#0F172A]'
@@ -156,14 +164,50 @@ export function ComparePage() {
                       ※ 서비스 자체 비교 지표 (1~10 정규화 · 블레이드 50% / FH 30% / BH 20%)
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={clearCompare}
-                    className="self-start text-xs font-medium text-slate-500 hover:text-[#D94E2A] cursor-pointer"
-                  >
-                    비교함 전체 비우기
-                  </button>
+                  {confirmClearCompare ? (
+                    <div className="flex items-center gap-2 self-start">
+                      <span className="text-xs text-slate-600">정말 비울까요?</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          clearCompare();
+                          setConfirmClearCompare(false);
+                        }}
+                        className="rounded-md bg-[#D94E2A] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#B83E1E] cursor-pointer"
+                      >
+                        비우기
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmClearCompare(false)}
+                        className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                      >
+                        취소
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClearCompare(true)}
+                      className="self-start text-xs font-medium text-slate-500 hover:text-[#D94E2A] cursor-pointer"
+                    >
+                      비교함 전체 비우기
+                    </button>
+                  )}
                 </div>
+
+                {compareList.length === 1 && (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md bg-slate-50 px-3.5 py-2 text-xs text-slate-600">
+                    <span>조합을 1~2개 더 담으면 레이더 차트에서 성능 차이를 겹쳐 비교할 수 있습니다.</span>
+                    <button
+                      type="button"
+                      onClick={handleLoadCurrentTop}
+                      className="font-semibold text-[#1E3A5F] hover:underline whitespace-nowrap cursor-pointer"
+                    >
+                      추천 Top 3로 채우기
+                    </button>
+                  </div>
+                )}
 
                 <div className="mx-auto mt-4 max-w-xl">
                   <RadarChart
@@ -185,7 +229,7 @@ export function ComparePage() {
                 <table className="w-full min-w-[640px] border-collapse text-left text-sm">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50">
-                      <th className="w-36 px-4 py-4 sm:px-5 text-xs font-semibold text-slate-600">
+                      <th className="sticky left-0 z-10 w-36 bg-slate-50 px-4 py-4 sm:px-5 text-xs font-semibold text-slate-600">
                         비교 항목
                       </th>
                       {compareList.map((combo, idx) => (
@@ -198,22 +242,38 @@ export function ComparePage() {
                                   style={{ backgroundColor: SERIES_COLORS[idx] ?? '#1E3A5F' }}
                                   aria-hidden="true"
                                 />
-                                <span className="font-mono tabular-nums">
-                                  적합도 점수 {combo.matchScore}점
+                                <span className="tabular-nums">
+                                  적합도 {combo.matchScore}점
                                 </span>
                               </div>
-                              <div className="mt-1 font-display text-sm sm:text-base font-bold text-[#0F172A]">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedItem({ kind: 'blade', item: combo.blade })}
+                                className="mt-1 text-left font-display text-sm sm:text-base font-bold text-[#0F172A] hover:text-[#1E3A5F] hover:underline underline-offset-2 cursor-pointer"
+                              >
                                 {combo.blade.name}
-                              </div>
+                              </button>
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => removeCompare(combo.id)}
-                              aria-label={`${combo.blade.name} 비교함에서 제거`}
-                              className="rounded-md p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700 cursor-pointer"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => toggleFavorite(combo)}
+                                aria-label={isFavorited(combo.id) ? `${combo.blade.name} 찜 해제` : `${combo.blade.name} 찜하기`}
+                                className="rounded-md p-1.5 text-slate-400 hover:bg-slate-200 hover:text-[#D94E2A] cursor-pointer"
+                              >
+                                <Bookmark
+                                  className={`h-4 w-4 ${isFavorited(combo.id) ? 'fill-[#D94E2A] text-[#D94E2A]' : ''}`}
+                                />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => removeCompare(combo.id)}
+                                aria-label={`${combo.blade.name} 비교함에서 제거`}
+                                className="rounded-md p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700 cursor-pointer"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            </div>
                           </div>
                         </th>
                       ))}
@@ -221,7 +281,7 @@ export function ComparePage() {
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     <tr>
-                      <td className="px-4 py-3 sm:px-5 text-xs font-medium text-slate-500">블레이드 구조</td>
+                      <td className="sticky left-0 z-10 bg-white px-4 py-3 sm:px-5 text-xs font-medium text-slate-500">블레이드 구조</td>
                       {compareList.map((c) => (
                         <td key={c.id} className="px-4 py-3 sm:px-5 text-xs font-medium text-[#0F172A]">
                           {c.blade.structure} · {c.blade.feel}
@@ -229,10 +289,16 @@ export function ComparePage() {
                       ))}
                     </tr>
                     <tr>
-                      <td className="px-4 py-3 sm:px-5 text-xs font-medium text-slate-500">포핸드 (FH)</td>
+                      <td className="sticky left-0 z-10 bg-white px-4 py-3 sm:px-5 text-xs font-medium text-slate-500">포핸드 (FH)</td>
                       {compareList.map((c) => (
                         <td key={c.id} className="px-4 py-3 sm:px-5 text-xs text-[#0F172A]">
-                          <div className="font-semibold">{c.fhRubber.name}</div>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedItem({ kind: 'rubber', item: c.fhRubber })}
+                            className="text-left font-semibold hover:text-[#1E3A5F] hover:underline underline-offset-2 cursor-pointer"
+                          >
+                            {c.fhRubber.name}
+                          </button>
                           <div className="text-slate-500">
                             {c.fhRubber.type} · {c.fhRubber.hardness} · {c.fhRubber.weightClass}
                           </div>
@@ -240,10 +306,16 @@ export function ComparePage() {
                       ))}
                     </tr>
                     <tr>
-                      <td className="px-4 py-3 sm:px-5 text-xs font-medium text-slate-500">백핸드 (BH)</td>
+                      <td className="sticky left-0 z-10 bg-white px-4 py-3 sm:px-5 text-xs font-medium text-slate-500">백핸드 (BH)</td>
                       {compareList.map((c) => (
                         <td key={c.id} className="px-4 py-3 sm:px-5 text-xs text-[#0F172A]">
-                          <div className="font-semibold">{c.bhRubber.name}</div>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedItem({ kind: 'rubber', item: c.bhRubber })}
+                            className="text-left font-semibold hover:text-[#1E3A5F] hover:underline underline-offset-2 cursor-pointer"
+                          >
+                            {c.bhRubber.name}
+                          </button>
                           <div className="text-slate-500">
                             {c.bhRubber.type}{c.bhRubber.pipType !== '평면' ? ` (${c.bhRubber.pipType})` : ''} · {c.bhRubber.hardness} · {c.bhRubber.weightClass}
                           </div>
@@ -251,7 +323,7 @@ export function ComparePage() {
                       ))}
                     </tr>
                     <tr>
-                      <td className="px-4 py-3 sm:px-5 text-xs font-medium text-slate-500">가격대 (블레이드)</td>
+                      <td className="sticky left-0 z-10 bg-white px-4 py-3 sm:px-5 text-xs font-medium text-slate-500">가격대 (블레이드)</td>
                       {compareList.map((c) => (
                         <td key={c.id} className="px-4 py-3 sm:px-5 text-xs font-medium text-[#0F172A]">
                           {c.blade.priceBand}
@@ -259,7 +331,7 @@ export function ComparePage() {
                       ))}
                     </tr>
                     <tr>
-                      <td className="px-4 py-3 sm:px-5 text-xs font-medium text-slate-500">조합 무게감</td>
+                      <td className="sticky left-0 z-10 bg-white px-4 py-3 sm:px-5 text-xs font-medium text-slate-500">조합 무게감</td>
                       {compareList.map((c) => (
                         <td key={c.id} className="px-4 py-3 sm:px-5 text-xs font-medium text-[#0F172A]">
                           {formatWeightSummary(
@@ -277,7 +349,7 @@ export function ComparePage() {
                       const hasSpread = compareList.length > 1 && maxVal > minVal;
                       return (
                         <tr key={stat.key}>
-                          <td className="px-4 py-3 sm:px-5 text-xs font-medium text-slate-500">
+                          <td className="sticky left-0 z-10 bg-white px-4 py-3 sm:px-5 text-xs font-medium text-slate-500">
                             {stat.label}
                           </td>
                           {compareList.map((c) => {
@@ -288,13 +360,13 @@ export function ComparePage() {
                                 key={c.id}
                                 className={`px-4 py-3 sm:px-5 font-mono text-xs tabular-nums transition-colors ${
                                   isBest
-                                    ? 'bg-blue-50/90 font-bold text-[#1E3A5F]'
+                                    ? 'bg-blue-50/70 font-bold text-[#1E3A5F]'
                                     : 'text-slate-700'
                                 }`}
                               >
                                 <span>{val.toFixed(1)}</span>
                                 {isBest && (
-                                  <span className="ml-2 inline-block rounded bg-[#D94E2A] px-1.5 py-0.5 font-sans text-[10px] font-semibold text-white">
+                                  <span className="ml-2 font-sans text-[11px] font-semibold text-[#D94E2A]">
                                     최고
                                   </span>
                                 )}
@@ -307,7 +379,7 @@ export function ComparePage() {
 
                     {/* Match Score highlight row */}
                     <tr>
-                      <td className="px-4 py-3 sm:px-5 text-xs font-medium text-slate-500">
+                      <td className="sticky left-0 z-10 bg-white px-4 py-3 sm:px-5 text-xs font-medium text-slate-500">
                         종합 적합도 점수
                       </td>
                       {(() => {
@@ -319,15 +391,15 @@ export function ComparePage() {
                           return (
                             <td
                               key={c.id}
-                              className={`px-4 py-3 sm:px-5 font-mono text-xs tabular-nums ${
+                              className={`px-4 py-3 sm:px-5 text-xs tabular-nums ${
                                 isBest
-                                  ? 'bg-orange-50/80 font-bold text-[#B83E1E]'
+                                  ? 'bg-orange-50/70 font-bold text-[#B83E1E]'
                                   : 'font-semibold text-[#0F172A]'
                               }`}
                             >
                               {c.matchScore}점
                               {isBest && (
-                                <span className="ml-2 inline-block rounded bg-[#1E3A5F] px-1.5 py-0.5 font-sans text-[10px] font-semibold text-white">
+                                <span className="ml-2 font-sans text-[11px] font-semibold text-[#1E3A5F]">
                                   추천
                                 </span>
                               )}
@@ -338,12 +410,12 @@ export function ComparePage() {
                     </tr>
 
                     <tr>
-                      <td className="px-4 py-3 sm:px-5 text-xs font-medium text-slate-500">난이도 안내</td>
+                      <td className="sticky left-0 z-10 bg-white px-4 py-3 sm:px-5 text-xs font-medium text-slate-500">난이도 안내</td>
                       {compareList.map((c) => (
                         <td key={c.id} className="px-4 py-3 sm:px-5 text-xs">
                           {c.isDifficultForBeginner ? (
                             <span className="inline-flex items-center gap-1 font-medium text-amber-800">
-                              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                              <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                               입문 주의 조합
                             </span>
                           ) : (
@@ -401,12 +473,36 @@ export function ComparePage() {
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
-                    <h3 className="mt-1.5 font-display text-lg font-bold text-[#0F172A]">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedItem({ kind: 'blade', item: combo.blade })}
+                      className="mt-1.5 text-left font-display text-lg font-bold text-[#0F172A] hover:text-[#1E3A5F] hover:underline underline-offset-2 cursor-pointer"
+                    >
                       {combo.blade.name}
-                    </h3>
+                    </button>
                     <div className="mt-3 space-y-1 text-xs text-slate-600">
-                      <div>FH: {combo.fhRubber.name} ({combo.fhRubber.type})</div>
-                      <div>BH: {combo.bhRubber.name} ({combo.bhRubber.type})</div>
+                      <div>
+                        FH:{' '}
+                        <button
+                          type="button"
+                          onClick={() => setSelectedItem({ kind: 'rubber', item: combo.fhRubber })}
+                          className="font-medium text-slate-700 hover:text-[#1E3A5F] hover:underline underline-offset-2 cursor-pointer"
+                        >
+                          {combo.fhRubber.name}
+                        </button>{' '}
+                        ({combo.fhRubber.type})
+                      </div>
+                      <div>
+                        BH:{' '}
+                        <button
+                          type="button"
+                          onClick={() => setSelectedItem({ kind: 'rubber', item: combo.bhRubber })}
+                          className="font-medium text-slate-700 hover:text-[#1E3A5F] hover:underline underline-offset-2 cursor-pointer"
+                        >
+                          {combo.bhRubber.name}
+                        </button>{' '}
+                        ({combo.bhRubber.type})
+                      </div>
                     </div>
                     <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-[#0F172A]">
                       <span>
@@ -459,13 +555,36 @@ export function ComparePage() {
           ) : (
             <div className="space-y-4">
               <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={clearHistory}
-                  className="text-xs font-medium text-slate-500 hover:text-[#D94E2A] cursor-pointer"
-                >
-                  기록 전체 삭제
-                </button>
+                {confirmClearHistory ? (
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-slate-600">모든 기록을 삭제할까요?</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearHistory();
+                        setConfirmClearHistory(false);
+                      }}
+                      className="rounded-md bg-[#D94E2A] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#B83E1E] cursor-pointer"
+                    >
+                      삭제
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClearHistory(false)}
+                      className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    >
+                      취소
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClearHistory(true)}
+                    className="text-xs font-medium text-slate-500 hover:text-[#D94E2A] cursor-pointer"
+                  >
+                    기록 전체 삭제
+                  </button>
+                )}
               </div>
               <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
                 {history.map((item) => (
@@ -475,7 +594,7 @@ export function ComparePage() {
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
-                        <span className="font-mono tabular-nums">
+                        <span className="tabular-nums">
                           {formatDateTime(item.timestamp)}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -483,7 +602,7 @@ export function ComparePage() {
                       </div>
                       <div className="mt-1 text-sm font-semibold text-[#0F172A]">
                         1순위: {item.topCombo.blade.name}
-                        <span className="ml-2 font-mono text-xs font-medium text-[#D94E2A] tabular-nums">
+                        <span className="ml-2 text-xs font-semibold text-[#D94E2A] tabular-nums">
                           적합도 점수 {item.topCombo.matchScore}점
                         </span>
                       </div>
@@ -520,6 +639,7 @@ export function ComparePage() {
           )}
         </div>
       )}
+      <EquipmentModal data={selectedItem} onClose={() => setSelectedItem(null)} />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { AlertTriangle, X } from 'lucide-react';
+import { AlertTriangle, ExternalLink, X } from 'lucide-react';
 import type { Blade, Rubber } from '../types';
 import { RadarChart } from './RadarChart';
 import { StatBars } from './StatBars';
@@ -107,7 +107,7 @@ export function EquipmentModal({ data, onClose }: EquipmentModalProps) {
             type="button"
             onClick={onClose}
             aria-label="상세 창 닫기"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#0F172A] cursor-pointer"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#0F172A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F] cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
@@ -188,15 +188,16 @@ export function EquipmentModal({ data, onClose }: EquipmentModalProps) {
             {item.styleTags.join(' · ')}
           </div>
           {item.sourceUrl && (
-            <div>
+            <div className="pt-0.5">
               <span className="font-medium text-slate-800">제품 정보: </span>
               <a
                 href={item.sourceUrl}
                 target="_blank"
-                rel="noreferrer"
-                className="text-[#2563EB] underline decoration-blue-200 underline-offset-2 hover:decoration-blue-500"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[#2563EB] underline decoration-blue-200 underline-offset-2 hover:decoration-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F]"
               >
                 제조사 공식 페이지
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               </a>
             </div>
           )}
@@ -230,11 +231,11 @@ export function EquipmentModal({ data, onClose }: EquipmentModalProps) {
           </div>
         </div>
 
-        <div className="mt-6 flex justify-end">
+        <div className="mt-6 flex justify-end border-t border-slate-100 pt-5">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md bg-[#1E3A5F] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#162C49] cursor-pointer"
+            className="min-h-[40px] rounded-md bg-[#1E3A5F] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#162C49] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F] cursor-pointer"
           >
             닫기
           </button>

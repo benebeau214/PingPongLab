@@ -1,14 +1,28 @@
-import { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { FlaskConical, Menu, X } from 'lucide-react';
-import { useSpinMatch } from '../context/SpinMatchContext';
+import { usePingPongLab } from '../context/PingPongLabContext';
 
 export function Navbar() {
-  const { compareList, favorites } = useSpinMatch();
+  const { compareList, favorites } = usePingPongLab();
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   const savedCount = compareList.length + favorites.length;
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [mobileOpen]);
 
   const navLinks = [
     { to: '/', label: '홈' },
@@ -39,16 +53,16 @@ export function Navbar() {
         </Link>
 
         {/* Zone 2: 5 clean single-line text nav links */}
-        <nav aria-label="주요 메뉴" className="hidden md:flex items-center gap-7">
+        <nav aria-label="주요 메뉴" className="hidden md:flex h-full items-center gap-7">
           {navLinks.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.to === '/'}
               className={({ isActive }) =>
-                `relative py-1 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1E3A5F] ${
+                `relative inline-flex h-full items-center text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#1E3A5F] ${
                   isActive
-                    ? 'text-[#0F172A] after:absolute after:inset-x-0 after:-bottom-[19px] after:h-[2px] after:bg-[#D94E2A]'
+                    ? 'text-[#0F172A] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[#D94E2A]'
                     : 'text-slate-600 hover:text-[#0F172A]'
                 }`
               }
@@ -73,7 +87,7 @@ export function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? '메뉴 닫기' : '메뉴 열기'}
             aria-expanded={mobileOpen}
-            className="inline-flex md:hidden items-center justify-center rounded-md p-2 text-slate-700 hover:bg-slate-100 min-h-[40px] min-w-[40px]"
+            className="inline-flex md:hidden items-center justify-center rounded-md p-2 text-slate-700 hover:bg-slate-100 min-h-[44px] min-w-[44px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F] cursor-pointer"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -82,34 +96,41 @@ export function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-slate-200 bg-white px-4 py-3">
-          <nav aria-label="모바일 메뉴" className="flex flex-col space-y-1">
-            {navLinks.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/'}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) =>
-                  `rounded-md px-3 py-2.5 text-sm font-medium whitespace-nowrap ${
-                    isActive
-                      ? 'bg-slate-100 text-[#0F172A]'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-[#0F172A]'
-                  }`
-                }
+        <>
+          <div
+            className="fixed inset-x-0 top-16 bottom-0 z-30 bg-[#0F172A]/25 md:hidden"
+            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="relative z-40 border-t border-slate-200 bg-white px-4 py-3 shadow-lg md:hidden">
+            <nav aria-label="모바일 메뉴" className="flex flex-col space-y-1">
+              {navLinks.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/'}
+                  onClick={() => setMobileOpen(false)}
+                  className={({ isActive }) =>
+                    `flex min-h-[44px] items-center rounded-md px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors ${
+                      isActive
+                        ? 'bg-slate-100 text-[#0F172A]'
+                        : 'text-slate-600 hover:bg-slate-50 hover:text-[#0F172A]'
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+              <button
+                type="button"
+                onClick={handleStart}
+                className="mt-2 min-h-[44px] w-full rounded-md bg-[#1E3A5F] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#162C49] cursor-pointer"
               >
-                {item.label}
-              </NavLink>
-            ))}
-            <button
-              type="button"
-              onClick={handleStart}
-              className="mt-2 w-full rounded-md bg-[#1E3A5F] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#162C49]"
-            >
-              맞춤 진단 시작
-            </button>
-          </nav>
-        </div>
+                맞춤 진단 시작
+              </button>
+            </nav>
+          </div>
+        </>
       )}
     </header>
   );

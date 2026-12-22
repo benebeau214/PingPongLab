@@ -14,7 +14,7 @@ import type {
   EquipmentCombo,
 } from '../types';
 
-interface SpinMatchContextValue {
+interface PingPongLabContextValue {
   diagnosisInput: DiagnosisInput;
   results: EquipmentCombo[];
   compareList: EquipmentCombo[];
@@ -24,6 +24,7 @@ interface SpinMatchContextValue {
   setDiagnosisInput: (updater: DiagnosisInput | ((prev: DiagnosisInput) => DiagnosisInput)) => void;
   runDiagnosis: (overrideInput?: DiagnosisInput, customLabel?: string) => EquipmentCombo[];
   toggleCompare: (combo: EquipmentCombo) => boolean;
+  replaceCompareList: (combos: EquipmentCombo[], message?: string) => void;
   removeCompare: (comboId: string) => void;
   clearCompare: () => void;
   toggleFavorite: (combo: EquipmentCombo) => void;
@@ -35,7 +36,7 @@ interface SpinMatchContextValue {
   showToast: (message: string) => void;
 }
 
-const SpinMatchContext = createContext<SpinMatchContextValue | null>(null);
+const PingPongLabContext = createContext<PingPongLabContextValue | null>(null);
 
 function loadInitialState(): HydratedState {
   const keys = [STORAGE_KEY, ...LEGACY_STORAGE_KEYS];
@@ -66,7 +67,7 @@ function buildHistoryLabel(input: DiagnosisInput): string {
   return parts.join(' · ');
 }
 
-export function SpinMatchProvider({ children }: { children: ReactNode }) {
+export function PingPongLabProvider({ children }: { children: ReactNode }) {
   const [initial] = useState<HydratedState>(loadInitialState);
   const [diagnosisInput, setDiagnosisInputState] = useState<DiagnosisInput>(initial.diagnosisInput);
   const [results, setResults] = useState<EquipmentCombo[]>(initial.results);
@@ -157,11 +158,33 @@ export function SpinMatchProvider({ children }: { children: ReactNode }) {
         showToast('비교함은 최대 3개까지 담을 수 있습니다.');
         return false;
       }
-      setCompareList((prev) => [...prev, combo]);
+      setCompareList((prev) => {
+        if (prev.some((c) => c.id === combo.id) || prev.length >= 3) return prev;
+        return [...prev, combo];
+      });
       showToast(`비교함에 담았습니다 (${compareList.length + 1}/3).`);
       return true;
     },
     [compareList, showToast]
+  );
+
+  const replaceCompareList = useCallback(
+    (combos: EquipmentCombo[], message?: string) => {
+      const unique: EquipmentCombo[] = [];
+      for (const combo of combos) {
+        if (!unique.some((c) => c.id === combo.id)) {
+          unique.push(combo);
+        }
+        if (unique.length >= 3) break;
+      }
+      setCompareList(unique);
+      if (message) {
+        showToast(message);
+      } else {
+        showToast(`비교함에 ${unique.length}개 조합을 담았습니다.`);
+      }
+    },
+    [showToast]
   );
 
   const removeCompare = useCallback((comboId: string) => {
@@ -205,7 +228,7 @@ export function SpinMatchProvider({ children }: { children: ReactNode }) {
   }, [showToast]);
 
   return (
-    <SpinMatchContext.Provider
+    <PingPongLabContext.Provider
       value={{
         diagnosisInput,
         results,
@@ -216,6 +239,7 @@ export function SpinMatchProvider({ children }: { children: ReactNode }) {
         setDiagnosisInput,
         runDiagnosis,
         toggleCompare,
+        replaceCompareList,
         removeCompare,
         clearCompare,
         toggleFavorite,
@@ -228,14 +252,14 @@ export function SpinMatchProvider({ children }: { children: ReactNode }) {
       }}
     >
       {children}
-    </SpinMatchContext.Provider>
+    </PingPongLabContext.Provider>
   );
 }
 
-export function useSpinMatch(): SpinMatchContextValue {
-  const ctx = useContext(SpinMatchContext);
+export function usePingPongLab(): PingPongLabContextValue {
+  const ctx = useContext(PingPongLabContext);
   if (!ctx) {
-    throw new Error('useSpinMatch must be used within a SpinMatchProvider');
+    throw new Error('usePingPongLab must be used within a PingPongLabProvider');
   }
   return ctx;
 }

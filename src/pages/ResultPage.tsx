@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowUpRight,
   Bookmark,
   Check,
+  ChevronRight,
   Link2,
   Scale,
   SlidersHorizontal,
@@ -12,7 +13,7 @@ import {
 import { EquipmentModal, type CatalogItem } from '../components/EquipmentModal';
 import { RadarChart } from '../components/RadarChart';
 import { StatBars } from '../components/StatBars';
-import { useSpinMatch } from '../context/SpinMatchContext';
+import { usePingPongLab } from '../context/PingPongLabContext';
 import {
   copyTextSafely,
   parseDiagnosisFromSearch,
@@ -39,6 +40,7 @@ const DELTA_METRICS: { key: keyof EquipmentStats; label: string }[] = [
 
 export function ResultPage() {
   const location = useLocation();
+  const navigate = useNavigate();
   const appliedSearchRef = useRef<string | null>(null);
 
   const {
@@ -46,12 +48,13 @@ export function ResultPage() {
     results,
     runDiagnosis,
     toggleCompare,
+    replaceCompareList,
     toggleFavorite,
     isCompared,
     isFavorited,
     compareList,
     showToast,
-  } = useSpinMatch();
+  } = usePingPongLab();
 
   const [selectedItem, setSelectedItem] = useState<CatalogItem | null>(null);
   const [copied, setCopied] = useState(false);
@@ -92,6 +95,11 @@ export function ResultPage() {
     } else {
       showToast('링크 복사에 실패했습니다. 주소창 URL을 복사해 주세요.');
     }
+  };
+
+  const handleCompareTop3 = () => {
+    replaceCompareList(results.slice(0, 3), '현재 추천 Top 3를 비교함에 담았습니다.');
+    navigate('/compare');
   };
 
   // Reference high-rebound outer carbon + hard rubber setup evaluated against current user level
@@ -159,25 +167,36 @@ export function ResultPage() {
           <button
             type="button"
             onClick={handleShareLink}
-            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#2563EB]/30 bg-blue-50/70 px-3.5 py-2 text-xs sm:text-sm font-medium text-[#1E3A5F] whitespace-nowrap transition-colors hover:bg-blue-100/70 min-h-[40px] cursor-pointer"
+            className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-medium text-[#0F172A] whitespace-nowrap transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F] cursor-pointer"
           >
-            {copied ? <Check className="h-4 w-4 text-[#2563EB]" /> : <Link2 className="h-4 w-4 text-[#2563EB]" />}
+            {copied ? <Check className="h-4 w-4 text-[#2563EB]" aria-hidden="true" /> : <Link2 className="h-4 w-4 text-slate-600" aria-hidden="true" />}
             {copied ? '링크 복사됨' : '진단 링크 공유'}
           </button>
           <Link
             to="/diagnose"
-            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-medium text-[#0F172A] whitespace-nowrap transition-colors hover:bg-slate-50 min-h-[40px]"
+            className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-medium text-[#0F172A] whitespace-nowrap transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F]"
           >
-            <SlidersHorizontal className="h-4 w-4" />
+            <SlidersHorizontal className="h-4 w-4 text-slate-600" aria-hidden="true" />
             조건 수정
           </Link>
-          <Link
-            to="/compare"
-            className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#1E3A5F] px-3.5 py-2 text-xs sm:text-sm font-medium text-white whitespace-nowrap transition-colors hover:bg-[#162C49] min-h-[40px]"
-          >
-            <Scale className="h-4 w-4" />
-            비교함 ({compareList.length}/3)
-          </Link>
+          {results.length > 1 ? (
+            <button
+              type="button"
+              onClick={handleCompareTop3}
+              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md bg-[#1E3A5F] px-3.5 py-2 text-xs sm:text-sm font-medium text-white whitespace-nowrap transition-colors hover:bg-[#162C49] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F] cursor-pointer"
+            >
+              <Scale className="h-4 w-4" aria-hidden="true" />
+              Top 3 비교 ({compareList.length}/3)
+            </button>
+          ) : (
+            <Link
+              to="/compare"
+              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md bg-[#1E3A5F] px-3.5 py-2 text-xs sm:text-sm font-medium text-white whitespace-nowrap transition-colors hover:bg-[#162C49] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F]"
+            >
+              <Scale className="h-4 w-4" aria-hidden="true" />
+              비교함 ({compareList.length}/3)
+            </Link>
+          )}
         </div>
       </div>
 
@@ -320,7 +339,7 @@ function ComboResultCard({
             <h2 className="font-display text-xl font-bold text-[#0F172A] sm:text-2xl">
               {combo.blade.name}
             </h2>
-            <span className="font-mono text-sm font-semibold text-[#D94E2A] tabular-nums">
+            <span className="text-sm font-semibold text-[#D94E2A] tabular-nums">
               적합도 점수 {combo.matchScore}점
             </span>
           </div>
@@ -366,31 +385,38 @@ function ComboResultCard({
         </div>
       </div>
 
-      {/* Upgrade delta badges (shown when upgrade mode is enabled) */}
+      {/* Upgrade delta strip (shown when upgrade mode is enabled) */}
       {baselineStats && (
-        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-md border border-blue-100 bg-blue-50/50 px-3.5 py-2.5">
-          <span className="text-xs font-semibold text-[#1E3A5F] mr-1">
-            기존 장비 대비 변화
-          </span>
-          {DELTA_METRICS.map((m) => {
-            const diff = Math.round((combo.combinedStats[m.key] - baselineStats[m.key]) * 10) / 10;
-            const sign = diff > 0 ? '+' : '';
-            const toneClass =
-              diff > 0
-                ? 'bg-blue-100/80 text-[#1E3A5F]'
-                : diff < 0
-                ? 'bg-orange-100/80 text-[#B83E1E]'
-                : 'bg-slate-100 text-slate-600';
-            return (
-              <span
-                key={m.key}
-                className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-xs font-medium tabular-nums ${toneClass}`}
-              >
-                <span className="font-sans">{m.label}</span>
-                <span>{diff === 0 ? '±0.0' : `${sign}${diff.toFixed(1)}`}</span>
-              </span>
-            );
-          })}
+        <div className="mt-4 rounded-md bg-slate-50 px-4 py-3">
+          <div className="mb-2 text-xs font-semibold text-[#1E3A5F]">
+            기존 장비 대비 변화량
+          </div>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-5">
+            {DELTA_METRICS.map((m) => {
+              const diff = Math.round((combo.combinedStats[m.key] - baselineStats[m.key]) * 10) / 10;
+              const arrow = diff > 0 ? '▲' : diff < 0 ? '▼' : '—';
+              const toneClass =
+                diff > 0
+                  ? 'text-[#1E3A5F]'
+                  : diff < 0
+                  ? 'text-[#B83E1E]'
+                  : 'text-slate-500';
+              return (
+                <div
+                  key={m.key}
+                  className="flex items-center justify-between gap-2 text-xs sm:flex-col sm:items-start sm:gap-0.5"
+                >
+                  <span className="text-slate-600">{m.label}</span>
+                  <span className={`font-mono font-semibold tabular-nums ${toneClass}`}>
+                    <span aria-hidden="true" className="mr-1 text-[10px]">
+                      {arrow}
+                    </span>
+                    {diff === 0 ? '0.0' : `${diff > 0 ? '+' : ''}${diff.toFixed(1)}`}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 
@@ -460,7 +486,7 @@ function ComboResultCard({
       </div>
 
       {/* Quiet scoring breakdown footer */}
-      <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-100 pt-4 font-mono text-[11px] text-slate-500 tabular-nums">
+      <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-100 pt-4 text-[11px] text-slate-500 tabular-nums">
         <span>레벨 {b.levelScore}/25</span>
         <span aria-hidden="true">·</span>
         <span>전형·거리 {b.styleDistanceScore}/25</span>
@@ -505,24 +531,27 @@ function EquipmentRow({ slotLabel, brand, name, meta, priceBand, onClick }: Equi
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-slate-50 px-2 -mx-2 rounded-md cursor-pointer"
+      className="group flex w-full items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-slate-50 px-2 -mx-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1E3A5F] cursor-pointer"
     >
       <div className="min-w-0">
         <div className="text-xs font-medium text-slate-500">
           {slotLabel} · {brand}
         </div>
-        <div className="mt-0.5 text-sm font-semibold text-[#0F172A] truncate">
+        <div className="mt-0.5 text-sm font-semibold text-[#0F172A] truncate group-hover:text-[#1E3A5F] transition-colors">
           {name}
         </div>
         <div className="mt-0.5 text-xs text-slate-500 truncate">{meta}</div>
       </div>
-      <div className="shrink-0 text-right">
-        <div className="text-xs font-medium text-[#0F172A] whitespace-nowrap">
-          {priceBand}
+      <div className="flex shrink-0 items-center gap-2 text-right">
+        <div>
+          <div className="text-xs font-medium text-[#0F172A] whitespace-nowrap">
+            {priceBand}
+          </div>
+          <div className="mt-0.5 text-[11px] font-medium text-[#2563EB]">
+            상세 보기
+          </div>
         </div>
-        <div className="mt-0.5 text-[11px] font-medium text-[#2563EB]">
-          상세 보기
-        </div>
+        <ChevronRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#2563EB]" aria-hidden="true" />
       </div>
     </button>
   );

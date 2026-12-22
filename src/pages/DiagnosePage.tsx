@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, RotateCcw } from 'lucide-react';
-import { useSpinMatch } from '../context/SpinMatchContext';
+import { AlertCircle, ArrowLeft, ArrowRight, ArrowUpRight, Check, RotateCcw } from 'lucide-react';
+import { usePingPongLab } from '../context/PingPongLabContext';
 import { DEFAULT_DIAGNOSIS_INPUT, DEMO_FILL_PRESETS } from '../lib/presets';
 import { BLADES, RUBBERS, calculateCombinedStats } from '../utils/recommend';
 import type {
@@ -86,8 +86,20 @@ const FEEL_OPTIONS: { value: FeelPreference; desc: string }[] = [
 
 export function DiagnosePage() {
   const navigate = useNavigate();
-  const { diagnosisInput, setDiagnosisInput, runDiagnosis, showToast } = useSpinMatch();
+  const { diagnosisInput, setDiagnosisInput, runDiagnosis, showToast } = usePingPongLab();
   const [step, setStep] = useState(1);
+  const stepNavRef = useRef<HTMLDivElement>(null);
+
+  const goToStep = (next: number) => {
+    setStep(next);
+    window.requestAnimationFrame(() => {
+      if (!stepNavRef.current) return;
+      const top = stepNavRef.current.getBoundingClientRect().top + window.scrollY - 84;
+      if (window.scrollY > top) {
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      }
+    });
+  };
 
   const toggleConcern = (concern: PlayConcern) => {
     setDiagnosisInput((prev) => {
@@ -105,13 +117,13 @@ export function DiagnosePage() {
     const found = DEMO_FILL_PRESETS.find((d) => d.id === presetId);
     if (!found) return;
     setDiagnosisInput(found.input);
-    setStep(4);
-    showToast(`'${found.label}' 예시 데이터를 채웠습니다.`);
+    goToStep(4);
+    showToast(`'${found.label}' 예시 조건을 불러왔습니다.`);
   };
 
   const handleReset = () => {
     setDiagnosisInput(DEFAULT_DIAGNOSIS_INPUT);
-    setStep(1);
+    goToStep(1);
     showToast('진단 항목을 초기화했습니다.');
   };
 
@@ -157,8 +169,8 @@ export function DiagnosePage() {
     }));
   };
 
-  const nextStep = () => setStep((s) => Math.min(4, s + 1));
-  const prevStep = () => setStep((s) => Math.max(1, s - 1));
+  const nextStep = () => goToStep(Math.min(4, step + 1));
+  const prevStep = () => goToStep(Math.max(1, step - 1));
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-14">
@@ -182,13 +194,13 @@ export function DiagnosePage() {
         </button>
       </div>
 
-      {/* Demo Auto-fill Bar */}
+      {/* Example Auto-fill Bar */}
       <div className="mt-6 rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="text-sm">
-            <span className="font-semibold text-[#0F172A]">예시 데이터 자동 채우기</span>
-            <span className="ml-2 text-xs text-slate-500">
-              시연·테스트용 프리셋을 클릭하면 4단계 입력값이 즉시 채워집니다.
+            <span className="font-semibold text-[#0F172A]">예시 조건 빠르게 불러오기</span>
+            <span className="block sm:inline sm:ml-2 mt-0.5 sm:mt-0 text-xs text-slate-500">
+              대표 플레이어 예시를 선택하면 4단계 입력값이 바로 채워집니다.
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -197,7 +209,7 @@ export function DiagnosePage() {
                 key={preset.id}
                 type="button"
                 onClick={() => handleDemoFill(preset.id)}
-                className="rounded-md border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium text-[#0F172A] whitespace-nowrap transition-colors hover:border-[#1E3A5F] hover:bg-white cursor-pointer"
+                className="min-h-[36px] rounded-md border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium text-[#0F172A] whitespace-nowrap transition-colors hover:border-[#1E3A5F] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F] cursor-pointer"
               >
                 {preset.label}
               </button>
@@ -293,17 +305,17 @@ export function DiagnosePage() {
             </div>
 
             {currentStats && (
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-slate-50 px-3.5 py-2 text-xs text-slate-600 font-mono tabular-nums">
-                <span className="font-sans font-semibold text-[#1E3A5F]">기준 합성 스탯</span>
-                <span>스피드 {currentStats.speed.toFixed(1)}</span>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-slate-50 px-3.5 py-2 text-xs text-slate-600 tabular-nums">
+                <span className="font-semibold text-[#1E3A5F]">기준 합성 스탯</span>
+                <span>스피드 <span className="font-mono font-medium text-[#0F172A]">{currentStats.speed.toFixed(1)}</span></span>
                 <span aria-hidden="true">·</span>
-                <span>스핀 {currentStats.spin.toFixed(1)}</span>
+                <span>스핀 <span className="font-mono font-medium text-[#0F172A]">{currentStats.spin.toFixed(1)}</span></span>
                 <span aria-hidden="true">·</span>
-                <span>컨트롤 {currentStats.control.toFixed(1)}</span>
+                <span>컨트롤 <span className="font-mono font-medium text-[#0F172A]">{currentStats.control.toFixed(1)}</span></span>
                 <span aria-hidden="true">·</span>
-                <span>안정성 {currentStats.stability.toFixed(1)}</span>
+                <span>안정성 <span className="font-mono font-medium text-[#0F172A]">{currentStats.stability.toFixed(1)}</span></span>
                 <span aria-hidden="true">·</span>
-                <span>홀드감 {currentStats.dwell.toFixed(1)}</span>
+                <span>홀드감 <span className="font-mono font-medium text-[#0F172A]">{currentStats.dwell.toFixed(1)}</span></span>
               </div>
             )}
           </div>
@@ -311,7 +323,7 @@ export function DiagnosePage() {
       </div>
 
       {/* Step Progress */}
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div ref={stepNavRef} className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="진단 단계">
         {STEPS.map((s) => {
           const isCurrent = step === s.id;
           const isPast = step > s.id;
@@ -319,8 +331,9 @@ export function DiagnosePage() {
             <button
               key={s.id}
               type="button"
-              onClick={() => setStep(s.id)}
-              className={`flex flex-col items-start rounded-md border p-3.5 text-left transition-colors cursor-pointer ${
+              aria-current={isCurrent ? 'step' : undefined}
+              onClick={() => goToStep(s.id)}
+              className={`flex flex-col items-start rounded-md border p-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F] cursor-pointer ${
                 isCurrent
                   ? 'border-[#1E3A5F] bg-[#1E3A5F] text-white'
                   : isPast
@@ -330,7 +343,7 @@ export function DiagnosePage() {
             >
               <div className="flex w-full items-center justify-between text-xs font-medium">
                 <span className="font-mono tabular-nums">0{s.id}.</span>
-                {isPast && <Check className="h-3.5 w-3.5 text-[#D94E2A]" />}
+                {isPast && <Check className="h-3.5 w-3.5 text-[#D94E2A]" aria-label="완료" />}
               </div>
               <div className="mt-1 text-sm font-semibold">{s.title}</div>
               <div
@@ -362,8 +375,9 @@ export function DiagnosePage() {
                     <button
                       key={opt.value}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => setDiagnosisInput((p) => ({ ...p, grip: opt.value }))}
-                      className={`rounded-md border p-4 text-left transition-colors cursor-pointer ${
+                      className={`rounded-md border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F] cursor-pointer ${
                         selected
                           ? 'border-[#1E3A5F] bg-[#F1F5F9] ring-1 ring-[#1E3A5F]'
                           : 'border-slate-200 bg-white hover:border-slate-300'
@@ -386,6 +400,7 @@ export function DiagnosePage() {
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <button
                   type="button"
+                  aria-pressed={!diagnosisInput.isSpecialRubber}
                   onClick={() =>
                     setDiagnosisInput((p) => ({
                       ...p,
@@ -393,7 +408,7 @@ export function DiagnosePage() {
                       specialRubberKind: 'none',
                     }))
                   }
-                  className={`rounded-md border p-4 text-left transition-colors cursor-pointer ${
+                  className={`rounded-md border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F] cursor-pointer ${
                     !diagnosisInput.isSpecialRubber
                       ? 'border-[#1E3A5F] bg-[#F1F5F9] ring-1 ring-[#1E3A5F]'
                       : 'border-slate-200 bg-white hover:border-slate-300'
@@ -406,6 +421,7 @@ export function DiagnosePage() {
                 </button>
                 <button
                   type="button"
+                  aria-pressed={diagnosisInput.isSpecialRubber}
                   onClick={() =>
                     setDiagnosisInput((p) => ({
                       ...p,
@@ -413,7 +429,7 @@ export function DiagnosePage() {
                       specialRubberKind: p.specialRubberKind === 'none' ? '숏핌' : p.specialRubberKind,
                     }))
                   }
-                  className={`rounded-md border p-4 text-left transition-colors cursor-pointer ${
+                  className={`rounded-md border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F] cursor-pointer ${
                     diagnosisInput.isSpecialRubber
                       ? 'border-[#1E3A5F] bg-[#F1F5F9] ring-1 ring-[#1E3A5F]'
                       : 'border-slate-200 bg-white hover:border-slate-300'
@@ -434,10 +450,11 @@ export function DiagnosePage() {
                       <button
                         key={kind.value}
                         type="button"
+                        aria-pressed={active}
                         onClick={() =>
                           setDiagnosisInput((p) => ({ ...p, specialRubberKind: kind.value }))
                         }
-                        className={`rounded-md border p-3.5 text-left transition-colors cursor-pointer ${
+                        className={`rounded-md border p-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94E2A] cursor-pointer ${
                           active
                             ? 'border-[#D94E2A] bg-[#FFF5F2] ring-1 ring-[#D94E2A]'
                             : 'border-slate-200 bg-slate-50 hover:bg-white'
@@ -462,8 +479,9 @@ export function DiagnosePage() {
                     <button
                       key={opt.value}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => setDiagnosisInput((p) => ({ ...p, level: opt.value }))}
-                      className={`rounded-md border p-4 text-left transition-colors cursor-pointer ${
+                      className={`rounded-md border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F] cursor-pointer ${
                         selected
                           ? 'border-[#1E3A5F] bg-[#F1F5F9] ring-1 ring-[#1E3A5F]'
                           : 'border-slate-200 bg-white hover:border-slate-300'
@@ -490,8 +508,9 @@ export function DiagnosePage() {
                     <button
                       key={opt.value}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => setDiagnosisInput((p) => ({ ...p, style: opt.value }))}
-                      className={`rounded-md border p-4 text-left transition-colors cursor-pointer ${
+                      className={`rounded-md border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F] cursor-pointer ${
                         selected
                           ? 'border-[#1E3A5F] bg-[#F1F5F9] ring-1 ring-[#1E3A5F]'
                           : 'border-slate-200 bg-white hover:border-slate-300'
@@ -514,8 +533,9 @@ export function DiagnosePage() {
                     <button
                       key={opt.value}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => setDiagnosisInput((p) => ({ ...p, distance: opt.value }))}
-                      className={`rounded-md border p-4 text-left transition-colors cursor-pointer ${
+                      className={`rounded-md border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F] cursor-pointer ${
                         selected
                           ? 'border-[#1E3A5F] bg-[#F1F5F9] ring-1 ring-[#1E3A5F]'
                           : 'border-slate-200 bg-white hover:border-slate-300'
@@ -544,10 +564,11 @@ export function DiagnosePage() {
                       <button
                         key={opt.value}
                         type="button"
+                        aria-pressed={selected}
                         onClick={() =>
                           setDiagnosisInput((p) => ({ ...p, specialRubberSide: opt.value }))
                         }
-                        className={`rounded-md border p-4 text-left transition-colors cursor-pointer ${
+                        className={`rounded-md border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94E2A] cursor-pointer ${
                           selected
                             ? 'border-[#D94E2A] bg-[#FFF5F2] ring-1 ring-[#D94E2A]'
                             : 'border-slate-200 bg-white hover:border-slate-300'
@@ -559,6 +580,15 @@ export function DiagnosePage() {
                     );
                   })}
                 </div>
+                {diagnosisInput.grip === '일본식 펜홀더' &&
+                  diagnosisInput.specialRubberSide === '양면 이질 러버' && (
+                    <div className="mt-3 flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                      <span>
+                        일본식 펜홀더는 일반적으로 한 면만 사용하는 그립입니다. 양면 구성을 원하시면 중국식 펜홀더 또는 셰이크핸드 선택을 권장합니다.
+                      </span>
+                    </div>
+                  )}
               </div>
             )}
           </div>
@@ -566,7 +596,23 @@ export function DiagnosePage() {
 
         {step === 3 && (
           <div>
-            <h2 className="text-base font-bold text-[#0F172A]">현재 플레이 고민 (다중 선택)</h2>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-base font-bold text-[#0F172A]">
+                현재 플레이 고민{' '}
+                <span className="font-mono text-xs font-medium text-slate-500 tabular-nums">
+                  ({diagnosisInput.concerns.length}/{CONCERN_OPTIONS.length})
+                </span>
+              </h2>
+              {diagnosisInput.concerns.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setDiagnosisInput((p) => ({ ...p, concerns: [] }))}
+                  className="text-xs font-medium text-slate-500 hover:text-[#D94E2A] cursor-pointer"
+                >
+                  선택 모두 해제
+                </button>
+              )}
+            </div>
             <p className="mt-1 text-xs text-slate-500">
               해결하고 싶은 고민을 모두 선택하세요. 선택하지 않고 바로 다음 단계로 넘어가셔도 됩니다.
             </p>
@@ -577,8 +623,9 @@ export function DiagnosePage() {
                   <button
                     key={concern}
                     type="button"
+                    aria-pressed={selected}
                     onClick={() => toggleConcern(concern)}
-                    className={`flex items-center justify-between rounded-md border px-4 py-3.5 text-left text-sm font-medium transition-colors cursor-pointer ${
+                    className={`flex min-h-[48px] items-center justify-between rounded-md border px-4 py-3.5 text-left text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F] cursor-pointer ${
                       selected
                         ? 'border-[#1E3A5F] bg-[#F1F5F9] text-[#0F172A] ring-1 ring-[#1E3A5F]'
                         : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
@@ -586,13 +633,13 @@ export function DiagnosePage() {
                   >
                     <span>{concern}</span>
                     <span
-                      className={`inline-flex h-5 w-5 items-center justify-center rounded-sm border ${
+                      className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border ${
                         selected
                           ? 'border-[#1E3A5F] bg-[#1E3A5F] text-white'
                           : 'border-slate-300 bg-white'
                       }`}
                     >
-                      {selected && <Check className="h-3.5 w-3.5" />}
+                      {selected && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
                     </span>
                   </button>
                 );
@@ -618,15 +665,16 @@ export function DiagnosePage() {
                     <button
                       key={opt.value}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => setDiagnosisInput((p) => ({ ...p, budget: opt.value }))}
-                      className={`rounded-md border p-4 text-left transition-colors cursor-pointer ${
+                      className={`rounded-md border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F] cursor-pointer ${
                         selected
                           ? 'border-[#1E3A5F] bg-[#F1F5F9] ring-1 ring-[#1E3A5F]'
                           : 'border-slate-200 bg-white hover:border-slate-300'
                       }`}
                     >
                       <div className="text-sm font-semibold text-[#0F172A]">{opt.value}</div>
-                      <div className="mt-0.5 font-mono text-xs text-[#D94E2A] tabular-nums">
+                      <div className="mt-1 text-xs font-medium text-[#D94E2A]">
                         {opt.range}
                       </div>
                       <div className="mt-2 text-xs leading-relaxed text-slate-600">{opt.desc}</div>
@@ -649,8 +697,9 @@ export function DiagnosePage() {
                     <button
                       key={opt.value}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => setDiagnosisInput((p) => ({ ...p, feel: opt.value }))}
-                      className={`rounded-md border p-4 text-left transition-colors cursor-pointer ${
+                      className={`rounded-md border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F] cursor-pointer ${
                         selected
                           ? 'border-[#1E3A5F] bg-[#F1F5F9] ring-1 ring-[#1E3A5F]'
                           : 'border-slate-200 bg-white hover:border-slate-300'
@@ -701,9 +750,9 @@ export function DiagnosePage() {
             type="button"
             onClick={prevStep}
             disabled={step === 1}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F] cursor-pointer"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             이전
           </button>
 
@@ -711,19 +760,19 @@ export function DiagnosePage() {
             <button
               type="button"
               onClick={nextStep}
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#1E3A5F] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#162C49] cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-[#1E3A5F] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#162C49] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F] cursor-pointer"
             >
               다음 단계
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           ) : (
             <button
               type="button"
               onClick={handleSubmit}
-              className="inline-flex items-center gap-2 rounded-md bg-[#D94E2A] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#B83E1E] cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#D94E2A] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#B83E1E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D94E2A] cursor-pointer"
             >
               추천 결과 확인하기
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
         </div>

@@ -55,10 +55,10 @@ export function RadarChart({
   return (
     <div
       className="w-full min-w-0"
-      style={{ height: showLegend ? chartHeight + 36 : chartHeight }}
+      style={{ height: showLegend ? chartHeight + 52 : chartHeight }}
     >
       <ResponsiveContainer width="100%" height="100%">
-        <RechartsRadarChart cx="50%" cy="50%" outerRadius="68%" data={data}>
+        <RechartsRadarChart cx="50%" cy={showLegend ? '46%' : '50%'} outerRadius="64%" data={data}>
           <PolarGrid stroke="#CBD5E1" strokeOpacity={0.7} />
           <PolarAngleAxis
             dataKey="metric"
@@ -68,7 +68,7 @@ export function RadarChart({
             angle={90}
             domain={[0, 10]}
             tickCount={6}
-            tick={{ fill: '#94A3B8', fontSize: 10 }}
+            tick={{ fill: '#64748B', fontSize: 10 }}
             axisLine={false}
           />
           <Tooltip
@@ -82,6 +82,7 @@ export function RadarChart({
               borderRadius: '8px',
               fontSize: '12px',
               color: '#0F172A',
+              fontVariantNumeric: 'tabular-nums',
               boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
             }}
           />
@@ -105,7 +106,7 @@ export function RadarChart({
           })}
           {showLegend && (
             <Legend
-              wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }}
+              wrapperStyle={{ fontSize: '12px', paddingTop: '12px', lineHeight: '1.4' }}
               iconType="square"
             />
           )}

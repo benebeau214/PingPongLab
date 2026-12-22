@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { Toast } from './components/Toast';
-import { SpinMatchProvider } from './context/SpinMatchContext';
+import { PingPongLabProvider } from './context/PingPongLabContext';
 import { CatalogPage } from './pages/CatalogPage';
 import { ComparePage } from './pages/ComparePage';
 import { DiagnosePage } from './pages/DiagnosePage';
@@ -20,7 +20,7 @@ function ScrollToTop() {
 
 export default function App() {
   return (
-    <SpinMatchProvider>
+    <PingPongLabProvider>
       <BrowserRouter>
         <ScrollToTop />
         <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A]">
@@ -39,6 +39,6 @@ export default function App() {
           <Toast />
         </div>
       </BrowserRouter>
-    </SpinMatchProvider>
+    </PingPongLabProvider>
   );
 }

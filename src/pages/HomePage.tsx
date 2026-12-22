@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { SafeImage } from '../components/SafeImage';
-import { useSpinMatch } from '../context/SpinMatchContext';
+import { usePingPongLab } from '../context/PingPongLabContext';
 import {
   PRESET_IMAGE_CATALOG,
   PRESET_IMAGE_HERO,
@@ -11,7 +11,7 @@ import { BLADES, RUBBERS } from '../lib/recommender';
 
 export function HomePage() {
   const navigate = useNavigate();
-  const { runDiagnosis } = useSpinMatch();
+  const { runDiagnosis } = usePingPongLab();
 
   const handlePresetClick = (presetId: string) => {
     const preset = STYLE_PRESETS.find((p) => p.id === presetId);
@@ -70,23 +70,23 @@ export function HomePage() {
           {/* 4-column data strip */}
           <div className="mt-12 grid grid-cols-2 gap-6 border-t border-slate-100 pt-8 sm:grid-cols-4">
             <div>
-              <div className="font-mono text-2xl font-semibold text-[#0F172A] tabular-nums">
+              <div className="font-display text-2xl font-bold text-[#0F172A] tabular-nums">
                 {BLADES.length}종
               </div>
               <div className="mt-1 text-xs text-slate-500">
-                수록 블레이드 · 4대 구조
+                수록 블레이드 · 5대 구조
               </div>
             </div>
             <div>
-              <div className="font-mono text-2xl font-semibold text-[#0F172A] tabular-nums">
+              <div className="font-display text-2xl font-bold text-[#0F172A] tabular-nums">
                 {RUBBERS.length}종
               </div>
               <div className="mt-1 text-xs text-slate-500">
-                평면·점착·핌플·안티 러버
+                하이텐션·점착·미점착·핌플·안티
               </div>
             </div>
             <div>
-              <div className="font-mono text-2xl font-semibold text-[#0F172A] tabular-nums">
+              <div className="font-display text-2xl font-bold text-[#0F172A] tabular-nums">
                 3가지
               </div>
               <div className="mt-1 text-xs text-slate-500">
@@ -94,7 +94,7 @@ export function HomePage() {
               </div>
             </div>
             <div>
-              <div className="font-mono text-2xl font-semibold text-[#0F172A] tabular-nums">
+              <div className="font-display text-2xl font-bold text-[#0F172A] tabular-nums">
                 최대 3개
               </div>
               <div className="mt-1 text-xs text-slate-500">
@@ -118,9 +118,10 @@ export function HomePage() {
           </div>
           <Link
             to="/diagnose"
-            className="text-sm font-medium text-[#1E3A5F] hover:text-[#162C49] whitespace-nowrap"
+            className="inline-flex items-center gap-1 self-start text-sm font-medium text-[#1E3A5F] hover:text-[#162C49] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1E3A5F]"
           >
-            직접 4단계 진단하기 →
+            직접 4단계 진단하기
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 
@@ -178,22 +179,24 @@ export function HomePage() {
                 브랜드별 구조와 수치를 한눈에
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-                Butterfly, Nittaku, Stiga, andro, Yasaka, Xiom, DHS 등 주요 브랜드의 대표 블레이드와 러버를 구조·타입별로 다중 필터링하고, 자체 정규화 지표(1~10)로 비교할 수 있습니다.
+                Butterfly, Nittaku, Stiga, Victas, Tibhar, andro, Yasaka, Xiom, DHS 등 9개 주요 브랜드의 대표 블레이드와 러버를 구조·타입별로 다중 필터링하고, 자체 정규화 지표(1~10)로 비교할 수 있습니다.
               </p>
-              <div className="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+              <div className="mt-6 flex flex-wrap gap-x-2.5 gap-y-1.5 text-xs text-slate-500">
+                <span>단판 히노키</span>
+                <span aria-hidden="true">·</span>
                 <span>5겹/7겹 순수 합판</span>
                 <span aria-hidden="true">·</span>
                 <span>이너/아우터 카본</span>
                 <span aria-hidden="true">·</span>
-                <span>하이텐션·점착·미점착·핌플</span>
+                <span>하이텐션·점착·미점착·핌플·안티</span>
               </div>
               <div className="mt-7">
                 <Link
                   to="/catalog"
-                  className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-[#0F172A] transition-colors hover:bg-slate-50"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-[#0F172A] transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A5F]"
                 >
                   장비 도감 열기
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
             </div>
