@@ -199,7 +199,7 @@ export function ComparePage() {
                                   aria-hidden="true"
                                 />
                                 <span className="font-mono tabular-nums">
-                                  매칭률 {combo.matchScore}%
+                                  적합도 점수 {combo.matchScore}점
                                 </span>
                               </div>
                               <div className="mt-1 font-display text-sm sm:text-base font-bold text-[#0F172A]">
@@ -308,7 +308,7 @@ export function ComparePage() {
                     {/* Match Score highlight row */}
                     <tr>
                       <td className="px-4 py-3 sm:px-5 text-xs font-medium text-slate-500">
-                        총합 매칭률
+                        종합 적합도 점수
                       </td>
                       {(() => {
                         const maxMatch = Math.max(...compareList.map((c) => c.matchScore));
@@ -325,7 +325,7 @@ export function ComparePage() {
                                   : 'font-semibold text-[#0F172A]'
                               }`}
                             >
-                              {c.matchScore}%
+                              {c.matchScore}점
                               {isBest && (
                                 <span className="ml-2 inline-block rounded bg-[#1E3A5F] px-1.5 py-0.5 font-sans text-[10px] font-semibold text-white">
                                   추천
@@ -390,7 +390,7 @@ export function ComparePage() {
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="text-xs text-slate-500">
-                        {combo.blade.structure} · 매칭률 {combo.matchScore}%
+                        {combo.blade.structure} · 적합도 점수 {combo.matchScore}점
                       </div>
                       <button
                         type="button"
@@ -484,7 +484,7 @@ export function ComparePage() {
                       <div className="mt-1 text-sm font-semibold text-[#0F172A]">
                         1순위: {item.topCombo.blade.name}
                         <span className="ml-2 font-mono text-xs font-medium text-[#D94E2A] tabular-nums">
-                          매칭률 {item.topCombo.matchScore}%
+                          적합도 점수 {item.topCombo.matchScore}점
                         </span>
                       </div>
                       <div className="mt-0.5 text-xs text-slate-600 truncate">

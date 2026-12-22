@@ -321,7 +321,7 @@ function ComboResultCard({
               {combo.blade.name}
             </h2>
             <span className="font-mono text-sm font-semibold text-[#D94E2A] tabular-nums">
-              매칭률 {combo.matchScore}%
+              적합도 점수 {combo.matchScore}점
             </span>
           </div>
 
