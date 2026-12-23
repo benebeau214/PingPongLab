@@ -34,7 +34,7 @@ export function HomePage() {
                 className="mt-3 font-display font-bold tracking-tight text-[#0F172A] leading-[1.15]"
                 style={{ fontSize: 'clamp(2.15rem, 3.8vw, 3.35rem)', textWrap: 'balance' }}
               >
-                내 스윙과 전형에 맞는 라켓 조합을 찾습니다
+                내 플레이 스타일에 맞는 라켓 조합을 찾습니다
               </h1>
               <p className="mt-5 max-w-[44ch] text-base leading-relaxed text-slate-600 break-keep [text-wrap:pretty]">
                 플레이 성향과 장비 상성을 정량 분석해 최적의 블레이드·러버 조합을 제안합니다.
