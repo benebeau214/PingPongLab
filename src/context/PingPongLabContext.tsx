@@ -38,24 +38,35 @@ interface PingPongLabContextValue {
 
 const PingPongLabContext = createContext<PingPongLabContextValue | null>(null);
 
-function loadInitialState(): HydratedState {
+interface InitialState {
+  state: HydratedState;
+  storageReadFailed: boolean;
+}
+
+const STORAGE_FAILURE_MESSAGE = '브라우저 저장 공간에 접근할 수 없어 변경 사항을 저장하지 못했습니다.';
+
+function loadInitialState(): InitialState {
   const keys = [STORAGE_KEY, ...LEGACY_STORAGE_KEYS];
+  let storageReadFailed = false;
   for (const key of keys) {
     try {
       const state = parsePersistedState(localStorage.getItem(key));
-      if (state) return state;
+      if (state) return { state, storageReadFailed };
     } catch {
-      // Storage can be unavailable in privacy mode. Continue with defaults.
+      storageReadFailed = true;
     }
   }
 
   const starterInput = STYLE_PRESETS[0].input;
   return {
-    diagnosisInput: starterInput,
-    results: generateRecommendations(starterInput),
-    compareList: [],
-    favorites: [],
-    history: [],
+    state: {
+      diagnosisInput: starterInput,
+      results: generateRecommendations(starterInput),
+      compareList: [],
+      favorites: [],
+      history: [],
+    },
+    storageReadFailed,
   };
 }
 
@@ -68,12 +79,12 @@ function buildHistoryLabel(input: DiagnosisInput): string {
 }
 
 export function PingPongLabProvider({ children }: { children: ReactNode }) {
-  const [initial] = useState<HydratedState>(loadInitialState);
-  const [diagnosisInput, setDiagnosisInputState] = useState<DiagnosisInput>(initial.diagnosisInput);
-  const [results, setResults] = useState<EquipmentCombo[]>(initial.results);
-  const [compareList, setCompareList] = useState<EquipmentCombo[]>(initial.compareList);
-  const [favorites, setFavorites] = useState<EquipmentCombo[]>(initial.favorites);
-  const [history, setHistory] = useState<DiagnosisHistoryItem[]>(initial.history);
+  const [initial] = useState<InitialState>(loadInitialState);
+  const [diagnosisInput, setDiagnosisInputState] = useState<DiagnosisInput>(initial.state.diagnosisInput);
+  const [results, setResults] = useState<EquipmentCombo[]>(initial.state.results);
+  const [compareList, setCompareList] = useState<EquipmentCombo[]>(initial.state.compareList);
+  const [favorites, setFavorites] = useState<EquipmentCombo[]>(initial.state.favorites);
+  const [history, setHistory] = useState<DiagnosisHistoryItem[]>(initial.state.history);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = useCallback((message: string) => {
@@ -87,6 +98,12 @@ export function PingPongLabProvider({ children }: { children: ReactNode }) {
   }, [toastMessage]);
 
   useEffect(() => {
+    if (initial.storageReadFailed) {
+      setToastMessage(STORAGE_FAILURE_MESSAGE);
+    }
+  }, [initial.storageReadFailed]);
+
+  useEffect(() => {
     try {
       const payload: HydratedState = {
         diagnosisInput,
@@ -96,9 +113,15 @@ export function PingPongLabProvider({ children }: { children: ReactNode }) {
         history,
       };
       localStorage.setItem(STORAGE_KEY, serializePersistedState(payload));
+    } catch {
+      setToastMessage(STORAGE_FAILURE_MESSAGE);
+      return;
+    }
+
+    try {
       LEGACY_STORAGE_KEYS.forEach((key) => localStorage.removeItem(key));
     } catch {
-      // Ignore storage quota errors
+      setToastMessage('데이터는 저장했지만 이전 저장 데이터 정리에 실패했습니다.');
     }
   }, [diagnosisInput, results, compareList, favorites, history]);
 

@@ -55,6 +55,43 @@ describe('저장 데이터 검증과 마이그레이션', () => {
     assert.equal(state.history[0]?.id, 'legacy-history');
   });
 
+  it('저장된 조합의 원래 그립과 단면 여부를 유지한다', () => {
+    const japaneseInput = { ...DEFAULT_DIAGNOSIS_INPUT, grip: '일본식 펜홀더' as const };
+    const [combo] = recommendCombos(japaneseInput);
+    assert.ok(combo);
+
+    const serialized = serializePersistedState({
+      diagnosisInput: DEFAULT_DIAGNOSIS_INPUT,
+      results: [],
+      compareList: [combo],
+      favorites: [combo],
+      history: [],
+    });
+    const state = parsePersistedState(serialized);
+
+    assert.ok(state);
+    assert.equal(state.compareList[0]?.isSingleSided, true);
+    assert.equal(state.compareList[0]?.recommendationInput?.grip, '일본식 펜홀더');
+    assert.equal(state.compareList[0]?.fhRubber.id, state.compareList[0]?.bhRubber.id);
+    assert.equal(state.favorites[0]?.isSingleSided, true);
+  });
+
+  it('v2 저장 ID를 읽어 현재 형식으로 마이그레이션한다', () => {
+    const [combo] = recommendCombos(DEFAULT_DIAGNOSIS_INPUT);
+    assert.ok(combo);
+    const state = parsePersistedState(JSON.stringify({
+      version: 2,
+      diagnosisInput: DEFAULT_DIAGNOSIS_INPUT,
+      compareIds: [combo.id],
+      favoriteIds: [combo.id],
+      history: [],
+    }));
+
+    assert.ok(state);
+    assert.equal(state.compareList[0]?.id, combo.id);
+    assert.equal(state.favorites[0]?.id, combo.id);
+  });
+
   it('새 저장값에는 추천 결과와 장비 전체 객체를 포함하지 않는다', () => {
     const state = parsePersistedState(JSON.stringify({
       diagnosisInput: DEFAULT_DIAGNOSIS_INPUT,
@@ -65,9 +102,9 @@ describe('저장 데이터 검증과 마이그레이션', () => {
     assert.ok(state);
 
     const serialized = JSON.parse(serializePersistedState(state)) as Record<string, unknown>;
-    assert.equal(serialized.version, 2);
+    assert.equal(serialized.version, 3);
     assert.equal('results' in serialized, false);
     assert.equal('compareList' in serialized, false);
-    assert.ok(Array.isArray(serialized.compareIds));
+    assert.ok(Array.isArray(serialized.compareItems));
   });
 });

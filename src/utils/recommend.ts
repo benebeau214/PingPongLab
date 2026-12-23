@@ -107,6 +107,14 @@ function round1(value: number): number {
   return Math.round(value * 10) / 10;
 }
 
+function snapshotDiagnosisInput(input: DiagnosisInput): DiagnosisInput {
+  return {
+    ...input,
+    concerns: [...input.concerns],
+    ...(input.currentEquipment ? { currentEquipment: { ...input.currentEquipment } } : {}),
+  };
+}
+
 /**
  * 조합 합성 스탯: Blade 50% + FH 30% + BH 20%
  */
@@ -710,6 +718,7 @@ export function recommendCombos(input: DiagnosisInput): EquipmentCombo[] {
     id: `combo-${item.blade.id}__${item.fh.id}__${item.bh.id}`,
     label: RANK_LABELS[idx] ?? `추천 세트 ${idx + 1}`,
     isSingleSided: singleSided,
+    recommendationInput: snapshotDiagnosisInput(input),
     blade: item.blade,
     fhRubber: item.fh,
     bhRubber: item.bh,
@@ -735,14 +744,16 @@ export function buildComboFromIds(
   const bh = RUBBERS.find((r) => r.id === bhId);
   if (!blade || !fh || !bh) return null;
 
-  const res = evaluateCombo(blade, fh, bh, input);
+  const selectedBh = input.grip === '일본식 펜홀더' ? fh : bh;
+  const res = evaluateCombo(blade, fh, selectedBh, input);
   return {
-    id: `combo-${blade.id}__${fh.id}__${bh.id}`,
+    id: `combo-${blade.id}__${fh.id}__${selectedBh.id}`,
     label,
     isSingleSided: input.grip === '일본식 펜홀더',
+    recommendationInput: snapshotDiagnosisInput(input),
     blade,
     fhRubber: fh,
-    bhRubber: bh,
+    bhRubber: selectedBh,
     matchScore: clamp(Math.round(res.breakdown.totalScore), 45, 99),
     reasons: buildReasons(input, blade, fh, bh, res.breakdown),
     warnings: res.warnings,

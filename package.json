@@ -9,9 +9,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "node scripts/clean.mjs",
-    "lint": "tsc --noEmit",
-    "test": "tsx --test src/utils/recommend.test.ts src/utils/storage.test.ts",
-    "check": "npm run lint && npm test && npm run build"
+    "typecheck": "tsc --noEmit",
+    "lint": "npm run typecheck",
+    "test": "tsx --test src/utils/recommend.test.ts src/utils/storage.test.ts src/pages/ResultPage.test.tsx",
+    "check": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

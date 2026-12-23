@@ -7,8 +7,12 @@ import type {
 } from '../types';
 import { BLADES, RUBBERS, buildComboFromIds, recommendCombos } from './recommend';
 
-export const STORAGE_KEY = 'pingponglab_state_v2';
-export const LEGACY_STORAGE_KEYS = ['pingponglab_state_v1', 'spinmatch_state_v2'] as const;
+export const STORAGE_KEY = 'pingponglab_state_v3';
+export const LEGACY_STORAGE_KEYS = [
+  'pingponglab_state_v2',
+  'pingponglab_state_v1',
+  'spinmatch_state_v2',
+] as const;
 
 interface StoredHistoryItem {
   id: string;
@@ -17,11 +21,16 @@ interface StoredHistoryItem {
   input: DiagnosisInput;
 }
 
-export interface StoredStateV2 {
-  version: 2;
+interface StoredComboSelection {
+  id: string;
+  input: DiagnosisInput;
+}
+
+export interface StoredStateV3 {
+  version: 3;
   diagnosisInput: DiagnosisInput;
-  compareIds: string[];
-  favoriteIds: string[];
+  compareItems: StoredComboSelection[];
+  favoriteItems: StoredComboSelection[];
   history: StoredHistoryItem[];
 }
 
@@ -126,12 +135,6 @@ function extractComboId(value: unknown): string | null {
   return null;
 }
 
-function extractIds(value: unknown, limit: number): string[] {
-  if (!Array.isArray(value)) return [];
-  return Array.from(new Set(value.map(extractComboId).filter((id): id is string => Boolean(id))))
-    .slice(0, limit);
-}
-
 function comboFromId(id: string, input: DiagnosisInput): EquipmentCombo | null {
   if (!id.startsWith('combo-')) return null;
   const [bladeId, fhId, bhId, ...rest] = id.slice('combo-'.length).split('__');
@@ -139,9 +142,30 @@ function comboFromId(id: string, input: DiagnosisInput): EquipmentCombo | null {
   return buildComboFromIds(bladeId, fhId, bhId, '저장 조합', input);
 }
 
-function hydrateCombos(ids: string[], input: DiagnosisInput, limit: number): EquipmentCombo[] {
-  return ids
-    .map((id) => comboFromId(id, input))
+function extractSavedCombos(
+  value: unknown,
+  fallbackInput: DiagnosisInput,
+  limit: number
+): StoredComboSelection[] {
+  if (!Array.isArray(value)) return [];
+
+  const items = value.flatMap((item): StoredComboSelection[] => {
+    const id = extractComboId(item);
+    if (!id) return [];
+    const storedInput = isRecord(item)
+      ? item.input ?? item.recommendationInput
+      : undefined;
+    return [{
+      id,
+      input: storedInput === undefined ? fallbackInput : sanitizeDiagnosisInput(storedInput),
+    }];
+  });
+  return Array.from(new Map(items.map((item) => [item.id, item])).values()).slice(0, limit);
+}
+
+function hydrateCombos(items: StoredComboSelection[], limit: number): EquipmentCombo[] {
+  return items
+    .map(({ id, input }) => comboFromId(id, input))
     .filter((combo): combo is EquipmentCombo => combo !== null)
     .slice(0, limit);
 }
@@ -173,8 +197,16 @@ export function parsePersistedState(raw: string | null): HydratedState | null {
     if (!isRecord(parsed)) return null;
 
     const diagnosisInput = sanitizeDiagnosisInput(parsed.diagnosisInput);
-    const compareIds = extractIds(parsed.compareIds ?? parsed.compareList, 3);
-    const favoriteIds = extractIds(parsed.favoriteIds ?? parsed.favorites, 100);
+    const compareItems = extractSavedCombos(
+      parsed.compareItems ?? parsed.compareIds ?? parsed.compareList,
+      diagnosisInput,
+      3
+    );
+    const favoriteItems = extractSavedCombos(
+      parsed.favoriteItems ?? parsed.favoriteIds ?? parsed.favorites,
+      diagnosisInput,
+      100
+    );
     const storedHistory = parseHistory(parsed.history);
     const results = recommendCombos(diagnosisInput);
     const history = storedHistory.flatMap((item): DiagnosisHistoryItem[] => {
@@ -186,8 +218,8 @@ export function parsePersistedState(raw: string | null): HydratedState | null {
     return {
       diagnosisInput,
       results,
-      compareList: hydrateCombos(compareIds, diagnosisInput, 3),
-      favorites: hydrateCombos(favoriteIds, diagnosisInput, 100),
+      compareList: hydrateCombos(compareItems, 3),
+      favorites: hydrateCombos(favoriteItems, 100),
       history,
     };
   } catch {
@@ -196,11 +228,17 @@ export function parsePersistedState(raw: string | null): HydratedState | null {
 }
 
 export function serializePersistedState(state: HydratedState): string {
-  const payload: StoredStateV2 = {
-    version: 2,
+  const payload: StoredStateV3 = {
+    version: 3,
     diagnosisInput: sanitizeDiagnosisInput(state.diagnosisInput),
-    compareIds: state.compareList.map((combo) => combo.id).slice(0, 3),
-    favoriteIds: state.favorites.map((combo) => combo.id).slice(0, 100),
+    compareItems: state.compareList.slice(0, 3).map((combo) => ({
+      id: combo.id,
+      input: sanitizeDiagnosisInput(combo.recommendationInput ?? state.diagnosisInput),
+    })),
+    favoriteItems: state.favorites.slice(0, 100).map((combo) => ({
+      id: combo.id,
+      input: sanitizeDiagnosisInput(combo.recommendationInput ?? state.diagnosisInput),
+    })),
     history: state.history.slice(0, 15).map(({ id, timestamp, label, input }) => ({
       id,
       timestamp,

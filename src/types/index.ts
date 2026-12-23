@@ -127,6 +127,7 @@ export interface EquipmentCombo {
   id: string;
   label: string;
   isSingleSided?: boolean;
+  recommendationInput?: DiagnosisInput;
   blade: Blade;
   fhRubber: Rubber;
   bhRubber: Rubber;
