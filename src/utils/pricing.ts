@@ -44,6 +44,6 @@ export function getComboPriceEstimate(combo: EquipmentCombo): number {
   return (
     parsePriceTag(combo.blade.priceTag) +
     parsePriceTag(combo.fhRubber.priceTag) +
-    parsePriceTag(combo.bhRubber.priceTag)
+    (combo.isSingleSided ? 0 : parsePriceTag(combo.bhRubber.priceTag))
   );
 }

@@ -543,6 +543,7 @@ export function recommendCombos(input: DiagnosisInput): EquipmentCombo[] {
   // 데이터 마이그레이션 중에도 빈 결과 대신 전체 목록으로 안전하게 폴백한다.
   if (bladeCandidates.length === 0) bladeCandidates = BLADES;
   const upgradeBaseline = resolveUpgradeBaseline(input);
+  const singleSided = input.grip === '일본식 펜홀더';
 
   // 2. 러버 후보 필터
   // 이질 미선택: FH/BH 모두 평면 러버만 사용한다.
@@ -577,7 +578,15 @@ export function recommendCombos(input: DiagnosisInput): EquipmentCombo[] {
       if (input.specialRubberSide === '양면 이질 러버') {
         fhCandidates = specialCandidates;
       }
+      if (singleSided) {
+        fhCandidates = specialCandidates;
+        bhCandidates = specialCandidates;
+      }
     }
+  }
+
+  if (singleSided && !(input.isSpecialRubber && input.specialRubberKind !== 'none')) {
+    bhCandidates = fhCandidates;
   }
 
   // Score all combinations
@@ -593,7 +602,7 @@ export function recommendCombos(input: DiagnosisInput): EquipmentCombo[] {
 
   for (const blade of bladeCandidates) {
     for (const fh of fhCandidates) {
-      for (const bh of bhCandidates) {
+      for (const bh of singleSided ? [fh] : bhCandidates) {
         if (
           upgradeBaseline &&
           blade.id === upgradeBaseline.blade.id &&
@@ -648,6 +657,7 @@ export function recommendCombos(input: DiagnosisInput): EquipmentCombo[] {
   return selected.map((item, idx) => ({
     id: `combo-${item.blade.id}__${item.fh.id}__${item.bh.id}`,
     label: RANK_LABELS[idx] ?? `추천 세트 ${idx + 1}`,
+    isSingleSided: singleSided,
     blade: item.blade,
     fhRubber: item.fh,
     bhRubber: item.bh,
@@ -677,6 +687,7 @@ export function buildComboFromIds(
   return {
     id: `combo-${blade.id}__${fh.id}__${bh.id}`,
     label,
+    isSingleSided: input.grip === '일본식 펜홀더',
     blade,
     fhRubber: fh,
     bhRubber: bh,
@@ -693,9 +704,11 @@ export function buildComboFromIds(
 export function formatWeightSummary(
   blade: WeightClass,
   fh: WeightClass,
-  bh: WeightClass
+  bh?: WeightClass
 ): string {
-  const avg = (WEIGHT_SCORE[blade] + WEIGHT_SCORE[fh] + WEIGHT_SCORE[bh]) / 3;
+  const weights = [WEIGHT_SCORE[blade], WEIGHT_SCORE[fh]];
+  if (bh) weights.push(WEIGHT_SCORE[bh]);
+  const avg = weights.reduce((sum, weight) => sum + weight, 0) / weights.length;
   if (avg >= 0.85) return '경량 조합';
   if (avg >= 0.45) return '표준 무게';
   return '중량 조합';

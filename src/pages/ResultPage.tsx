@@ -115,6 +115,7 @@ export function ResultPage() {
   const showReferenceBox =
     highReboundReference &&
     !results.some((r) => r.blade.id === highReboundReference.blade.id) &&
+    diagnosisInput.grip !== '일본식 펜홀더' &&
     (diagnosisInput.level === '입문' || diagnosisInput.level === '초급');
 
   return (
@@ -284,10 +285,11 @@ function ComboResultCard({
   onToggleFavorite,
   onInspectItem,
 }: ComboResultCardProps) {
+  const singleSided = combo.isSingleSided === true;
   const weightSummary = formatWeightSummary(
     combo.blade.weightClass,
     combo.fhRubber.weightClass,
-    combo.bhRubber.weightClass
+    singleSided ? undefined : combo.bhRubber.weightClass
   );
   const b = combo.scoreBreakdown;
   const estimatedPrice = getComboPriceEstimate(combo);
@@ -461,21 +463,23 @@ function ComboResultCard({
             onClick={() => onInspectItem({ kind: 'blade', item: combo.blade })}
           />
           <EquipmentRow
-            slotLabel="포핸드 (FH)"
+            slotLabel={singleSided ? '러버 (단면)' : '포핸드 (FH)'}
             brand={combo.fhRubber.brand}
             name={combo.fhRubber.name}
             meta={`${combo.fhRubber.type} · ${combo.fhRubber.hardness} · ${combo.fhRubber.weightClass}`}
             priceBand={combo.fhRubber.priceBand}
             onClick={() => onInspectItem({ kind: 'rubber', item: combo.fhRubber })}
           />
-          <EquipmentRow
-            slotLabel="백핸드 (BH)"
-            brand={combo.bhRubber.brand}
-            name={combo.bhRubber.name}
-            meta={`${combo.bhRubber.type}${combo.bhRubber.pipType !== '평면' ? ` (${combo.bhRubber.pipType})` : ''} · ${combo.bhRubber.hardness} · ${combo.bhRubber.weightClass}`}
-            priceBand={combo.bhRubber.priceBand}
-            onClick={() => onInspectItem({ kind: 'rubber', item: combo.bhRubber })}
-          />
+          {!singleSided && (
+            <EquipmentRow
+              slotLabel="백핸드 (BH)"
+              brand={combo.bhRubber.brand}
+              name={combo.bhRubber.name}
+              meta={`${combo.bhRubber.type}${combo.bhRubber.pipType !== '평면' ? ` (${combo.bhRubber.pipType})` : ''} · ${combo.bhRubber.hardness} · ${combo.bhRubber.weightClass}`}
+              priceBand={combo.bhRubber.priceBand}
+              onClick={() => onInspectItem({ kind: 'rubber', item: combo.bhRubber })}
+            />
+          )}
         </div>
 
         {/* Recharts Radar & StatBars */}

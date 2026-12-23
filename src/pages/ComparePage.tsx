@@ -289,7 +289,7 @@ export function ComparePage() {
                       ))}
                     </tr>
                     <tr>
-                      <td className="sticky left-0 z-10 bg-white px-4 py-3 sm:px-5 text-xs font-medium text-slate-500">포핸드 (FH)</td>
+                      <td className="sticky left-0 z-10 bg-white px-4 py-3 sm:px-5 text-xs font-medium text-slate-500">러버 구성</td>
                       {compareList.map((c) => (
                         <td key={c.id} className="px-4 py-3 sm:px-5 text-xs text-[#0F172A]">
                           <button
@@ -297,6 +297,7 @@ export function ComparePage() {
                             onClick={() => setSelectedItem({ kind: 'rubber', item: c.fhRubber })}
                             className="text-left font-semibold hover:text-[#1E3A5F] hover:underline underline-offset-2 cursor-pointer"
                           >
+                            {c.isSingleSided ? '단면: ' : 'FH: '}
                             {c.fhRubber.name}
                           </button>
                           <div className="text-slate-500">
@@ -309,16 +310,22 @@ export function ComparePage() {
                       <td className="sticky left-0 z-10 bg-white px-4 py-3 sm:px-5 text-xs font-medium text-slate-500">백핸드 (BH)</td>
                       {compareList.map((c) => (
                         <td key={c.id} className="px-4 py-3 sm:px-5 text-xs text-[#0F172A]">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedItem({ kind: 'rubber', item: c.bhRubber })}
-                            className="text-left font-semibold hover:text-[#1E3A5F] hover:underline underline-offset-2 cursor-pointer"
-                          >
-                            {c.bhRubber.name}
-                          </button>
-                          <div className="text-slate-500">
-                            {c.bhRubber.type}{c.bhRubber.pipType !== '평면' ? ` (${c.bhRubber.pipType})` : ''} · {c.bhRubber.hardness} · {c.bhRubber.weightClass}
-                          </div>
+                          {c.isSingleSided ? (
+                            <span className="text-slate-500">단면 구성 - 백핸드 러버 없음</span>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => setSelectedItem({ kind: 'rubber', item: c.bhRubber })}
+                                className="text-left font-semibold hover:text-[#1E3A5F] hover:underline underline-offset-2 cursor-pointer"
+                              >
+                                {c.bhRubber.name}
+                              </button>
+                              <div className="text-slate-500">
+                                {c.bhRubber.type}{c.bhRubber.pipType !== '평면' ? ` (${c.bhRubber.pipType})` : ''} · {c.bhRubber.hardness} · {c.bhRubber.weightClass}
+                              </div>
+                            </>
+                          )}
                         </td>
                       ))}
                     </tr>
@@ -337,7 +344,7 @@ export function ComparePage() {
                           {formatWeightSummary(
                             c.blade.weightClass,
                             c.fhRubber.weightClass,
-                            c.bhRubber.weightClass
+                            c.isSingleSided ? undefined : c.bhRubber.weightClass
                           )}
                         </td>
                       ))}
@@ -482,7 +489,7 @@ export function ComparePage() {
                     </button>
                     <div className="mt-3 space-y-1 text-xs text-slate-600">
                       <div>
-                        FH:{' '}
+                        {combo.isSingleSided ? '단면: ' : 'FH: '}
                         <button
                           type="button"
                           onClick={() => setSelectedItem({ kind: 'rubber', item: combo.fhRubber })}
@@ -492,24 +499,26 @@ export function ComparePage() {
                         </button>{' '}
                         ({combo.fhRubber.type})
                       </div>
-                      <div>
-                        BH:{' '}
-                        <button
-                          type="button"
-                          onClick={() => setSelectedItem({ kind: 'rubber', item: combo.bhRubber })}
-                          className="font-medium text-slate-700 hover:text-[#1E3A5F] hover:underline underline-offset-2 cursor-pointer"
-                        >
-                          {combo.bhRubber.name}
-                        </button>{' '}
-                        ({combo.bhRubber.type})
-                      </div>
+                      {!combo.isSingleSided && (
+                        <div>
+                          BH:{' '}
+                          <button
+                            type="button"
+                            onClick={() => setSelectedItem({ kind: 'rubber', item: combo.bhRubber })}
+                            className="font-medium text-slate-700 hover:text-[#1E3A5F] hover:underline underline-offset-2 cursor-pointer"
+                          >
+                            {combo.bhRubber.name}
+                          </button>{' '}
+                          ({combo.bhRubber.type})
+                        </div>
+                      )}
                     </div>
                     <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-[#0F172A]">
                       <span>
                         {formatWeightSummary(
                           combo.blade.weightClass,
                           combo.fhRubber.weightClass,
-                          combo.bhRubber.weightClass
+                          combo.isSingleSided ? undefined : combo.bhRubber.weightClass
                         )}
                       </span>
                       <span>{combo.blade.priceBand}</span>

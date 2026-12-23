@@ -126,6 +126,7 @@ export interface ScoreBreakdown {
 export interface EquipmentCombo {
   id: string;
   label: string;
+  isSingleSided?: boolean;
   blade: Blade;
   fhRubber: Rubber;
   bhRubber: Rubber;

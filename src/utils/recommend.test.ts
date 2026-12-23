@@ -79,7 +79,14 @@ describe('추천 알고리즘 회귀 테스트', () => {
     const chinese = recommendCombos(input({ grip: '중국식 펜홀더' }));
 
     assert.ok(japanese.length > 0 && japanese.every((combo) => combo.blade.gripTypes.includes('JP')));
+    assert.ok(japanese.every((combo) => combo.fhRubber.id === combo.bhRubber.id));
     assert.ok(chinese.length > 0 && chinese.every((combo) => combo.blade.gripTypes.includes('CS')));
+    assert.equal(japanese[0].isSingleSided, true);
+    assert.equal(
+      getComboPriceEstimate(japanese[0]),
+      Number(japanese[0].blade.priceTag.match(/\d+/)?.[0]) +
+        Number(japanese[0].fhRubber.priceTag.match(/\d+/)?.[0])
+    );
   });
 
   const specialCases: Array<[Exclude<SpecialRubberKind, 'none'>, string]> = [
