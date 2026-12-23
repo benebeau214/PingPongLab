@@ -116,11 +116,11 @@ export function calculateCombinedStats(
   bhRubber: Rubber
 ): EquipmentStats {
   return {
-    speed: round1(blade.stats.speed * 0.5 + fhRubber.stats.speed * 0.3 + bhRubber.stats.speed * 0.2),
-    spin: round1(blade.stats.spin * 0.5 + fhRubber.stats.spin * 0.3 + bhRubber.stats.spin * 0.2),
-    control: round1(blade.stats.control * 0.5 + fhRubber.stats.control * 0.3 + bhRubber.stats.control * 0.2),
-    stability: round1(blade.stats.stability * 0.5 + fhRubber.stats.stability * 0.3 + bhRubber.stats.stability * 0.2),
-    dwell: round1(blade.stats.dwell * 0.5 + fhRubber.stats.dwell * 0.3 + bhRubber.stats.dwell * 0.2),
+    speed: round1(blade.stats.speed * 0.5 + fhRubber.stats.speed * 0.25 + bhRubber.stats.speed * 0.25),
+    spin: round1(blade.stats.spin * 0.5 + fhRubber.stats.spin * 0.25 + bhRubber.stats.spin * 0.25),
+    control: round1(blade.stats.control * 0.5 + fhRubber.stats.control * 0.25 + bhRubber.stats.control * 0.25),
+    stability: round1(blade.stats.stability * 0.5 + fhRubber.stats.stability * 0.25 + bhRubber.stats.stability * 0.25),
+    dwell: round1(blade.stats.dwell * 0.5 + fhRubber.stats.dwell * 0.25 + bhRubber.stats.dwell * 0.25),
   };
 }
 
