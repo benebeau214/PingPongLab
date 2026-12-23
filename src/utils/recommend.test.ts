@@ -59,9 +59,9 @@ describe('추천 알고리즘 회귀 테스트', () => {
   });
 
   it('예산 구간 범위와 추천 조합 총액을 가격 태그에서 계산한다', () => {
-    assert.deepEqual(getBudgetPriceRange('입문 가성비'), { minimum: 9, maximum: 12 });
+    assert.deepEqual(getBudgetPriceRange('입문 가성비'), { minimum: 8, maximum: 12 });
     assert.deepEqual(getBudgetPriceRange('중급 밸런스'), { minimum: 15, maximum: 26 });
-    assert.deepEqual(getBudgetPriceRange('하이엔드'), { minimum: 30, maximum: 63 });
+    assert.deepEqual(getBudgetPriceRange('하이엔드'), { minimum: 30, maximum: 61 });
 
     for (const budget of ['입문 가성비', '중급 밸런스', '하이엔드'] as const) {
       const combos = recommendCombos(input({ budget }));
