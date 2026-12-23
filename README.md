@@ -2,6 +2,11 @@
 
 탁구 플레이 성향, 그립, 구력, 고민, 예산을 바탕으로 블레이드와 러버 조합을 분석하고 추천하는 React 앱입니다. 제품 도감에서 장비를 살펴보고, 조합을 비교하거나 찜하고, 진단 조건을 링크로 공유할 수 있습니다.
 
+## 링크
+
+- 서비스: [PingPongLab](https://ping-pong-lab-five.vercel.app/)
+- YouTube 시연 영상: [YouTube에서 보기](https://youtu.be/hwxqQsCgVDM)
+
 ## 주요 기능
 
 - 4단계 진단으로 블레이드·포핸드 러버·백핸드 러버 추천
@@ -60,10 +65,5 @@ npm run preview
 
 ## 배포
 
-프로덕션 빌드는 `dist` 디렉터리에 생성됩니다. React Router 경로를 직접 열 수 있도록 배포 환경에 맞는 SPA fallback 설정이 포함되어 있습니다.
-
-- Netlify 계열: `public/_redirects`
-- Vercel: `vercel.json`
-- GitHub Pages 등 404 fallback을 사용하는 정적 호스팅: 빌드 시 생성되는 `dist/404.html`
-
-다른 정적 호스팅에서는 존재하지 않는 경로를 `/index.html`로 돌려주도록 설정하세요.
+서비스는 Vercel에 배포되어 있습니다: [PingPongLab](https://ping-pong-lab-five.vercel.app/).
+`vercel.json`은 React Router 경로에 직접 접근할 때도 앱이 열리도록 모든 경로를 `/index.html`로 재작성합니다. 로컬 프로덕션 빌드는 `npm run build`로 실행하며 결과물은 `dist`에 생성됩니다.
