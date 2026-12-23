@@ -15,7 +15,7 @@
     "synergyTags": ["순수합판", "이너카본", "양핸드"],
     "stats": { "speed": 8, "spin": 9, "control": 8, "stability": 9, "dwell": 8 },
     "warnings": [],
-    "summary": "국내 공식몰과 전문몰에서 꾸준히 판매되는 베가 시리즈의 대표 모델로, 회전과 안정성을 고르게 갖춘 대중적인 올라운드 러버"
+    "summary": "베가 시리즈의 대표 모델로, 회전과 안정성을 고르게 갖춘 대중적인 올라운드 러버"
   },
   {
     "id": "rubber-xiom-vega-europe",
@@ -123,7 +123,7 @@
     "synergyTags": ["양핸드", "이너카본", "아우터카본"],
     "stats": { "speed": 9, "spin": 9, "control": 8, "stability": 8, "dwell": 8 },
     "warnings": [],
-    "summary": "국내 판매량과 구매 후기가 풍부한 엑시옴 대표 공격형 러버로, 양핸드 드라이브에 스피드·회전·안정성을 고르게 제공"
+    "summary": "엑시옴 대표 공격형 러버로, 양핸드 드라이브에 스피드·회전·안정성을 고르게 제공"
   },
   {
     "id": "rubber-tibhar-evolution-mxp",

@@ -14,7 +14,7 @@
     "priceTag": "약 8만원 대",
     "stats": { "speed": 7, "spin": 7, "control": 9, "stability": 9, "dwell": 7 },
     "warnings": ["순수 합판보다 반발이 빠르므로 첫 카본 블레이드로 사용할 때 짧은 볼 적응이 필요함"],
-    "summary": "국내 여러 판매처에서 재고와 7만원대 실판매가가 확인되는 경량 카본 블레이드로, 합판에서 카본으로 전환하기 좋은 대중 모델"
+    "summary": "경량 카본 블레이드로, 합판에서 카본으로 전환하기 좋은 대중 모델"
   },
   {
     "id": "blade-butterfly-tb5-alpha",
@@ -31,7 +31,7 @@
     "priceTag": "약 4만원 대",
     "stats": { "speed": 6, "spin": 7, "control": 9, "stability": 9, "dwell": 8 },
     "warnings": [],
-    "summary": "국내 공식 유통과 구입이 쉬운 5겹 입문용 합판으로, 기본기와 안정적인 올라운드 플레이를 익히기 좋은 모델"
+    "summary": "5겹 입문용 합판으로, 기본기와 안정적인 올라운드 플레이를 익히기 좋은 모델"
   },
   {
     "id": "blade-butterfly-korbel",
@@ -99,7 +99,7 @@
     "priceTag": "약 7만원 대",
     "stats": { "speed": 8, "spin": 8, "control": 8, "stability": 8, "dwell": 8 },
     "warnings": ["92g 전후의 7겹 공격형 합판으로 가벼운 라켓을 선호하면 무게를 확인해야 함"],
-    "summary": "국내 공식 판매되는 7겹 공격형 합판으로, 묵직한 드라이브와 블록 안정성을 고르게 갖춘 코르벨 계열 모델"
+    "summary": "7겹 공격형 합판으로, 묵직한 드라이브와 블록 안정성을 고르게 갖춘 코르벨 계열 모델"
   },
   {
     "id": "blade-butterfly-sk7-classic",
@@ -150,7 +150,7 @@
     "priceTag": "약 7만원 대",
     "stats": { "speed": 8, "spin": 8, "control": 8, "stability": 8, "dwell": 7 },
     "warnings": ["7겹 합판의 무게감이 있으므로 가벼운 조합을 원하면 러버 무게를 함께 확인하는 편이 좋음"],
-    "summary": "국내 전문몰에서 꾸준히 판매되는 7겹 순수 합판으로, 부드러운 타구감과 연속 드라이브·블록 안정성을 고르게 갖춘 엑시옴의 스테디셀러"
+    "summary": "7겹 순수 합판으로, 부드러운 타구감과 연속 드라이브·블록 안정성을 고르게 갖춘 엑시옴의 스테디셀러"
   },
   {
     "id": "blade-butterfly-fan-zhendong-alc",
