@@ -2,6 +2,7 @@ import bladesData from '../data/blades.json';
 import rubbersData from '../data/rubbers.json';
 import type {
   Blade,
+  BudgetTier,
   DiagnosisInput,
   EquipmentCombo,
   EquipmentStats,
@@ -32,6 +33,45 @@ const PRICE_TIER: Record<PriceBand, number> = {
   '중급 밸런스': 1,
   하이엔드: 2,
 };
+
+function priceInTenThousands(priceTag: string): number {
+  const match = priceTag.match(/(\d+)\s*만원/);
+  if (!match) {
+    throw new Error(`가격 태그 형식이 올바르지 않습니다: ${priceTag}`);
+  }
+  return Number(match[1]);
+}
+
+function priceRange(prices: number[]): { minimum: number; maximum: number } {
+  if (prices.length === 0) {
+    throw new Error('해당 예산 구간에 표시할 제품 가격이 없습니다.');
+  }
+  return {
+    minimum: Math.min(...prices),
+    maximum: Math.max(...prices),
+  };
+}
+
+export function getBudgetPriceRange(
+  budget: BudgetTier,
+  rubberCount = 2
+): { minimum: number; maximum: number } {
+  const bladeRange = priceRange(
+    BLADES.filter((blade) => blade.priceBand === budget).map((blade) =>
+      priceInTenThousands(blade.priceTag)
+    )
+  );
+  const rubberRange = priceRange(
+    RUBBERS.filter((rubber) => rubber.priceBand === budget).map((rubber) =>
+      priceInTenThousands(rubber.priceTag)
+    )
+  );
+
+  return {
+    minimum: bladeRange.minimum + rubberRange.minimum * rubberCount,
+    maximum: bladeRange.maximum + rubberRange.maximum * rubberCount,
+  };
+}
 
 const FEEL_INDEX: Record<FeelPreference, number> = {
   부드러움: 0,
@@ -544,6 +584,7 @@ export function recommendCombos(input: DiagnosisInput): EquipmentCombo[] {
   if (bladeCandidates.length === 0) bladeCandidates = BLADES;
   const upgradeBaseline = resolveUpgradeBaseline(input);
   const singleSided = input.grip === '일본식 펜홀더';
+  const budgetPriceRange = getBudgetPriceRange(input.budget, singleSided ? 1 : 2);
 
   // 2. 러버 후보 필터
   // 이질 미선택: FH/BH 모두 평면 러버만 사용한다.
@@ -603,6 +644,17 @@ export function recommendCombos(input: DiagnosisInput): EquipmentCombo[] {
   for (const blade of bladeCandidates) {
     for (const fh of fhCandidates) {
       for (const bh of singleSided ? [fh] : bhCandidates) {
+        const totalPrice =
+          priceInTenThousands(blade.priceTag) +
+          priceInTenThousands(fh.priceTag) +
+          (singleSided ? 0 : priceInTenThousands(bh.priceTag));
+        const isWithinBudget =
+          input.budget === '하이엔드'
+            ? totalPrice <= budgetPriceRange.maximum
+            : totalPrice >= budgetPriceRange.minimum &&
+              totalPrice <= budgetPriceRange.maximum;
+        if (!isWithinBudget) continue;
+
         if (
           upgradeBaseline &&
           blade.id === upgradeBaseline.blade.id &&

@@ -63,9 +63,41 @@ describe('추천 알고리즘 회귀 테스트', () => {
     assert.deepEqual(getBudgetPriceRange('중급 밸런스'), { minimum: 15, maximum: 26 });
     assert.deepEqual(getBudgetPriceRange('하이엔드'), { minimum: 30, maximum: 63 });
 
-    const [combo] = recommendCombos(input());
-    assert.ok(combo);
-    assert.equal(getComboPriceEstimate(combo), 12);
+    for (const budget of ['입문 가성비', '중급 밸런스', '하이엔드'] as const) {
+      const combos = recommendCombos(input({ budget }));
+      const range = getBudgetPriceRange(budget);
+      assert.ok(combos.length > 0, `${budget} 예산에 맞는 조합이 없습니다.`);
+      for (const combo of combos) {
+        const total = getComboPriceEstimate(combo);
+        assert.ok(total <= range.maximum, `${budget} 상한 초과: ${total}만원`);
+        if (budget !== '하이엔드') {
+          assert.ok(total >= range.minimum, `${budget} 하한 미달: ${total}만원`);
+        }
+      }
+    }
+
+    for (const budget of ['입문 가성비', '중급 밸런스', '하이엔드'] as const) {
+      const japanese = recommendCombos(input({ grip: '일본식 펜홀더', budget }));
+      const japaneseRange = getBudgetPriceRange(budget, 1);
+      assert.ok(japanese.length > 0, `일본식 펜홀더 ${budget} 예산에 맞는 조합이 없습니다.`);
+      for (const combo of japanese) {
+        const total = getComboPriceEstimate(combo);
+        assert.ok(total <= japaneseRange.maximum);
+        if (budget !== '하이엔드') {
+          assert.ok(total >= japaneseRange.minimum);
+        }
+      }
+    }
+
+    assert.equal(
+      recommendCombos(input({
+        grip: '일본식 펜홀더',
+        budget: '입문 가성비',
+        isSpecialRubber: true,
+        specialRubberKind: '숏핌',
+      })).length,
+      0
+    );
   });
 
   it('입문자 추천 1순위에 아우터 카본을 배치하지 않는다', () => {

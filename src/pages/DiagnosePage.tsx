@@ -73,10 +73,10 @@ const CONCERN_OPTIONS: PlayConcern[] = [
   '타구감이 너무 딱딱함',
 ];
 
-const BUDGET_OPTIONS: { value: BudgetTier; range: { minimum: number; maximum: number }; desc: string }[] = [
-  { value: '입문 가성비', range: getBudgetPriceRange('입문 가성비'), desc: '첫 맞춤 라켓 및 기본기 완성에 유리한 세트' },
-  { value: '중급 밸런스', range: getBudgetPriceRange('중급 밸런스'), desc: '성능·내구성·가격의 균형을 맞춘 주력 조합' },
-  { value: '하이엔드', range: getBudgetPriceRange('하이엔드'), desc: '상위 투어급 특수소재 블레이드와 최상위 러버' },
+const BUDGET_OPTIONS: { value: BudgetTier; desc: string }[] = [
+  { value: '입문 가성비', desc: '첫 맞춤 라켓 및 기본기 완성에 유리한 세트' },
+  { value: '중급 밸런스', desc: '성능·내구성·가격의 균형을 맞춘 주력 조합' },
+  { value: '하이엔드', desc: '상위 투어급 특수소재 블레이드와 최상위 러버' },
 ];
 
 const FEEL_OPTIONS: { value: FeelPreference; desc: string }[] = [
@@ -662,6 +662,10 @@ export function DiagnosePage() {
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {BUDGET_OPTIONS.map((opt) => {
                   const selected = diagnosisInput.budget === opt.value;
+                  const range = getBudgetPriceRange(
+                    opt.value,
+                    diagnosisInput.grip === '일본식 펜홀더' ? 1 : 2
+                  );
                   return (
                     <button
                       key={opt.value}
@@ -676,7 +680,9 @@ export function DiagnosePage() {
                     >
                       <div className="text-sm font-semibold text-[#0F172A]">{opt.value}</div>
                       <div className="mt-1 text-xs font-semibold text-[#D94E2A]">
-                        세트 약 {opt.range.minimum}~{opt.range.maximum}만원
+                        {opt.value === '하이엔드'
+                          ? `세트 약 ~${Math.round(range.maximum / 10) * 10}만원 대`
+                          : `세트 약 ${range.minimum}~${range.maximum}만원`}
                       </div>
                       <div className="mt-2 text-xs leading-relaxed text-slate-600">{opt.desc}</div>
                     </button>
@@ -684,8 +690,8 @@ export function DiagnosePage() {
                 })}
               </div>
               <p className="mt-3 text-xs leading-relaxed text-slate-500">
-                가격 범위는 해당 등급 블레이드 1개와 러버 2장 기준입니다. 실제 판매가는 러버 두께,
-                손잡이 형식, 판매처와 할인 시점에 따라 달라질 수 있습니다.
+                선택한 예산 범위에 맞는 조합만 추천합니다. 일본식 펜홀더는 러버 1장, 그 외 그립은 2장 기준이며,
+                실제 판매가는 러버 두께, 손잡이 형식, 판매처와 할인 시점에 따라 달라질 수 있습니다.
               </p>
             </div>
 

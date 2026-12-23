@@ -204,21 +204,30 @@ export function ResultPage() {
 
       {/* Top 3 Comparison Cards */}
       <div className="mt-8 space-y-6">
-        {results.map((combo, index) => (
-          <ComboResultCard
-            key={combo.id}
-            combo={combo}
-            rank={index + 1}
-            accentColor={SERIES_COLORS[index] ?? '#1E3A5F'}
-            baselineStats={currentGearInfo?.stats ?? null}
-            baselineLabel="현재 장비"
-            compared={isCompared(combo.id)}
-            favorited={isFavorited(combo.id)}
-            onToggleCompare={() => toggleCompare(combo)}
-            onToggleFavorite={() => toggleFavorite(combo)}
-            onInspectItem={setSelectedItem}
-          />
-        ))}
+        {results.length === 0 ? (
+          <div
+            role="status"
+            className="rounded-lg border border-amber-200 bg-amber-50 p-5 text-sm leading-relaxed text-amber-950"
+          >
+            선택한 조건과 예산 가격 범위에 맞는 조합을 찾지 못했습니다. 예산대를 조정하거나 러버 조건을 변경해 다시 시도해 주세요.
+          </div>
+        ) : (
+          results.map((combo, index) => (
+            <ComboResultCard
+              key={combo.id}
+              combo={combo}
+              rank={index + 1}
+              accentColor={SERIES_COLORS[index] ?? '#1E3A5F'}
+              baselineStats={currentGearInfo?.stats ?? null}
+              baselineLabel="현재 장비"
+              compared={isCompared(combo.id)}
+              favorited={isFavorited(combo.id)}
+              onToggleCompare={() => toggleCompare(combo)}
+              onToggleFavorite={() => toggleFavorite(combo)}
+              onInspectItem={setSelectedItem}
+            />
+          ))
+        )}
       </div>
 
       {/* Beginner Control Difficulty Reference Combo */}
